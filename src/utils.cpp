@@ -6,7 +6,8 @@
 
 namespace utils {
 
-void error(std::string prompt, CompilerCxt& cxt, ErrorLocation* loc, std::string note_info, bool is_warning, bool fatal) {
+// TODO fix context edit in all calls
+void error(std::string prompt, CompilerCxt& cxt, ErrorLocation* loc, bool is_warning, bool fatal, std::vector<std::string> note_info) {
     if (!cxt.show_warnings && is_warning) return;
 
     if (is_warning) {
@@ -50,7 +51,9 @@ void error(std::string prompt, CompilerCxt& cxt, ErrorLocation* loc, std::string
          << ansiColors::reset;
 
     if (!note_info.empty()) {
-        std::cout << note_info << std::endl;
+        for (auto& note : note_info) {
+            std::cout << ansiColors::cyan << "note:\n" << ansiColors::reset << note << std::endl;
+        }
     }
 
     if (!is_warning && fatal) {

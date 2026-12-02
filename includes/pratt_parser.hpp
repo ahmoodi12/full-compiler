@@ -31,6 +31,7 @@ public:
         uint32_t type_mask = 0;
         uint16_t lbp = 0;
         uint16_t rbp = 0;
+        
     };
 
     struct ExprResult {

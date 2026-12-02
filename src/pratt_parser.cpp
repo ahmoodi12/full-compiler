@@ -14,7 +14,7 @@ std::pair<PrattParser::Rule*, ErrorInfo> PrattParser::find_rule(const Token& t) 
     if (it == by_id.end()) {
         return {nullptr, {"unknown token rule: '" + t.label + "'", t.loc}};
     }
-    return {it->second, {}};
+    return {it->second, {"", t.loc}};
 }
 
 bool PrattParser::valid_expr(PrattParser::ExprResult& expr) {
@@ -177,10 +177,6 @@ i need to also handle if two infinite precedence operators are fighting for the 
 
             consume(this);
 
-            ASTNode wrapper_contents;
-
-            add_child(wrapper_contents, left);
-
             if (eof(this)) {
                 return {.error = {"unclosed wrapper '" + rule->label + "'", tokens->back().loc}};
             }
@@ -196,7 +192,7 @@ i need to also handle if two infinite precedence operators are fighting for the 
                     if (!valid_expr(arg_expr)) return arg_expr;
                     ASTNode& arg = arg_expr.node;
 
-                    add_child(wrapper_contents, arg);
+                    add_child(left, arg);
 
                     if (eof(this)) {
                         return {.error = {"unclosed wrapper '" + rule->label + "'", tokens->back().loc}};
@@ -224,9 +220,9 @@ i need to also handle if two infinite precedence operators are fighting for the 
                 consume(this);
             }
 
-            if (is_call) wrapper_contents.token.label = "func_call";
-            else wrapper_contents.token.label = "wrapper_contents";
-            left = std::move(wrapper_contents);
+            if (is_call) left.token.label = "func_call";
+            else left.token.label = "wrapper_contents";
+
             continue;
         }
 

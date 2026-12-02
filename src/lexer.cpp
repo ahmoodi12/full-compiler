@@ -38,6 +38,7 @@ std::vector<Token> Lexer::run(const std::string& input) {
     const size_t input_size = input.size();
 
     ErrorLocation loc;
+    loc.column = 1;
     loc.file = cxt.current_file;
 
     int total_lines = std::count(input.begin(), input.end(), '\n') + 1;
@@ -52,7 +53,7 @@ std::vector<Token> Lexer::run(const std::string& input) {
         loc.line = total_lines - newlines_left;
 
         if (newlines_left != old_newlines_left) {
-            loc.column = 0;
+            loc.column = 1;
         }
 
         size_t best_len = 0;
@@ -83,7 +84,7 @@ std::vector<Token> Lexer::run(const std::string& input) {
 
         if (!best_rule) {
             utils::error(
-                "invalid or unrecognized token.",
+                "invalid or unrecognized pattern/token-.",
                 cxt,
                 &loc
             );

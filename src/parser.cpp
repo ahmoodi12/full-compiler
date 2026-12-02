@@ -164,13 +164,14 @@ void Parser::repeat(StmtMatch& result, TokenRule& repeat_token, bool use_separat
 
         if (!result.valid) {
             if (got_separator) {
-                result.error.message = "expected a '" + repeat_token.label + "' after the separator but got a '" + peek(this).label + "'";
-                result.error.loc = tokens->at(pos).loc;
+                result.error.context.push_back(
+                    ErrorInfo{"expected a '" + repeat_token.label + "' after the separator but got a '" + peek(this).label + "'", tokens->at(pos).loc});
             }
             return;
         }
         got_separator = false;
     }
+
     result.valid = false;
     result.error.message = "expected a '" + stop_token->label + "' but the file ended";
     result.error.loc = tokens->back().loc;
@@ -185,7 +186,7 @@ Parser::StmtMatch Parser::try_all_statements(std::vector<Parser::Rule>& rules, b
     std::vector<StmtMatch> matches;
     matches.reserve(rules.size());
     for (auto& rule : rules) {
-        StmtMatch match = match_stmt(rule);
+        StmtMatch match = match_stmt(rule); 
         if (match.size >= longest_match_size) {
             longest_match_i = matches.size();
             longest_match_size = match.size;
@@ -207,7 +208,11 @@ Parser::StmtMatch Parser::try_all_statements(std::vector<Parser::Rule>& rules, b
     } else if (longest_match_i > -1) {
         StmtMatch& longest_match = matches[longest_match_i];
         if (error_enabled){
-            utils::error(longest_match.error.message, cxt, &longest_match.error.loc);
+            std::vector<std::string> context;
+            for (auto& note : longest_match.error.context) {
+                context.push_back(note.message);
+            }
+            utils::error(longest_match.error.message, cxt, &longest_match.error.loc, false, true, context);
         }
         return std::move(longest_match);
     }
@@ -258,13 +263,13 @@ void Parser::match_token(StmtMatch& result, TokenRule& exp_token, Token& token) 
         }
 
     } else {
-        if (!exp_token.is_var) {
+        if (!exp_token.var){
             result.error.message = "unknown token '" + exp_token.label + "' from expected pattern."; 
             result.error.loc = token.loc;
             goto failed;
         }
-        
-        StmtMatch match = try_all_statements(variable_sub_statements, 0);
+
+        StmtMatch match = match_stmt(*exp_token.var);
 
         if (!match.valid) {
             result.error = match.error;

@@ -63,7 +63,7 @@ public:
     struct TokenRule : RuleBase {
         std::string capture_name;
         bool repeat = 0;
-        bool is_var = 0;
+        Rule* var = nullptr;
         std::unique_ptr<TokenRule> separator = nullptr;
 
         TokenRule copy() {
@@ -72,7 +72,7 @@ public:
             result.label = label;
             result.capture_name = capture_name;
             result.repeat = repeat;
-            result.is_var = is_var;
+            result.var = var;
             if (separator) {
                 result.separator = std::make_unique<TokenRule>(separator->copy());
             }
@@ -82,7 +82,7 @@ public:
         bool is_variable_statement(Parser* parser) {
             for (auto& var : parser->variable_sub_statements) {
                 if (var.statement == label) {
-                    is_var = 1;
+                    this->var = &var;
                     return true;
                 }
             }
