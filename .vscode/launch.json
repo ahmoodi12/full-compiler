@@ -7,7 +7,7 @@
       "request": "launch",
       "program": "${workspaceFolder}/build/main/compiler_main",
       "args": [
-        "${workspaceFolder}/tests/invalid/parser_bad_call_separator.c",
+        "${workspaceFolder}/tests/grammar/03_functions.c",
         "${workspaceFolder}/config/C/",
         "-t",
         "-w"

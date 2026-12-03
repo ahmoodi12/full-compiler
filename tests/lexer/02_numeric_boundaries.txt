@@ -1,0 +1,30 @@
+[1m[36m
+========== LEXER OUTPUT ==========
+[0m
+[1m[96mFile: C:\projects\full compiler\tests\lexer\02_numeric_boundaries.c
+[0m[1mID    LABEL         LINE      COLUMN    DATA
+[0m-----------------------------------------------
+[93m33    [0m[92mint_literal   [0m[94m1         [0m[38;5;208m1         [0m[35m0
+[93m33    [0m[92mint_literal   [0m[94m1         [0m[38;5;208m3         [0m[35m1
+[93m33    [0m[92mint_literal   [0m[94m1         [0m[38;5;208m5         [0m[35m9
+[93m33    [0m[92mint_literal   [0m[94m1         [0m[38;5;208m7         [0m[35m10
+[93m33    [0m[92mint_literal   [0m[94m1         [0m[38;5;208m10        [0m[35m2147483647
+[93m33    [0m[92mint_literal   [0m[94m1         [0m[38;5;208m21        [0m[35m4294967295
+[93m34    [0m[92mfloat_literal [0m[94m2         [0m[38;5;208m1         [0m[35m0.0
+[93m69    [0m[92m.             [0m[94m2         [0m[38;5;208m5         [0m[35m.
+[93m33    [0m[92mint_literal   [0m[94m2         [0m[38;5;208m6         [0m[35m5
+[93m33    [0m[92mint_literal   [0m[94m2         [0m[38;5;208m8         [0m[35m1
+[93m69    [0m[92m.             [0m[94m2         [0m[38;5;208m9         [0m[35m.
+[93m34    [0m[92mfloat_literal [0m[94m2         [0m[38;5;208m11        [0m[35m3.14159
+[93m34    [0m[92mfloat_literal [0m[94m2         [0m[38;5;208m19        [0m[35m1.0
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m22        [0m[35me3
+[93m34    [0m[92mfloat_literal [0m[94m2         [0m[38;5;208m25        [0m[35m6.02
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m29        [0m[35mE
+[93m45    [0m[92m-             [0m[94m2         [0m[38;5;208m30        [0m[35m-
+[93m33    [0m[92mint_literal   [0m[94m2         [0m[38;5;208m31        [0m[35m23
+
+[1m[36m==================================
+[0m[91mError[0m in file '[96m[4mC:\projects\full compiler\tests\lexer\02_numeric_boundaries.c:1:3[0m'[0m:
+[94m>> expected a ';', got a 'int_literal' <<
+
+[0m

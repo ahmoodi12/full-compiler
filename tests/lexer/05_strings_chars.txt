@@ -1,0 +1,4 @@
+[91mError[0m in file '[96m[4mC:\projects\full compiler\tests\lexer\05_strings_chars.c:3:16[0m'[0m:
+[94m>> invalid or unrecognized pattern/token-. <<
+
+[0m

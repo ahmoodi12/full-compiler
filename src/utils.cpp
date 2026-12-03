@@ -6,7 +6,6 @@
 
 namespace utils {
 
-// TODO fix context edit in all calls
 void error(std::string prompt, CompilerCxt& cxt, ErrorLocation* loc, bool is_warning, bool fatal, std::vector<std::string> note_info) {
     if (!cxt.show_warnings && is_warning) return;
 
@@ -52,7 +51,63 @@ void error(std::string prompt, CompilerCxt& cxt, ErrorLocation* loc, bool is_war
 
     if (!note_info.empty()) {
         for (auto& note : note_info) {
-            std::cout << ansiColors::cyan << "note:\n" << ansiColors::reset << note << std::endl;
+            std::cout << ansiColors::orange << "note:\n" << ansiColors::reset << note << std::endl;
+        }
+    }
+
+    if (!is_warning && fatal) {
+        std::exit(1);
+    }
+}
+
+void error(ErrorInfo error, CompilerCxt& cxt, bool is_warning, bool fatal, bool is_note) {
+    if (!cxt.show_warnings && is_warning) return;
+
+    if (is_note) {
+        std::cerr << ansiColors::orange
+             << "note";
+    } else if (is_warning) {
+        std::cerr << ansiColors::yellow
+             << "Warning";
+    } else {
+        const char* color = ansiColors::orange;
+
+        if (fatal) {
+            color = ansiColors::bright_red;
+        }
+
+        std::cerr << color
+             << "Error";
+    }
+
+    if (cxt.current_file && !cxt.current_file->empty()) {
+        std::cerr << ansiColors::reset
+            << " in file '"
+            << ansiColors::bright_cyan
+            << ansiColors::underline
+            << cxt.current_file->string();
+
+            std::cerr << ":"
+            << error.loc.line
+            << ":"
+            << error.loc.column;
+            
+            
+        std::cerr << ansiColors::reset << "'";
+    }
+
+    std::cerr << ansiColors::reset
+         << ":\n";
+
+    std::cerr << ansiColors::bright_blue
+         << ">> "
+         << error.message
+         << " <<\n\n"
+         << ansiColors::reset;
+
+    if (!error.context.empty()) {
+        for (auto& note : error.context) {
+            utils::error(note, cxt, is_warning, fatal, 1);
         }
     }
 

@@ -131,6 +131,23 @@ void Parser::repeat(StmtMatch& result, TokenRule& repeat_token, bool use_separat
                 result.error.loc = tokens->back().loc;
                 return;
             }
+
+            if (stop_token) {
+                StmtMatch stop_match;
+                match_token(stop_match, *stop_token, peek(this));
+
+                if (stop_match.valid) {
+                    if (got_separator) {
+                        result.error.message = "expected a '" + repeat_token.label + "' after the separator but got a '" + peek(this).label + "'";
+                        result.error.loc = tokens->at(pos).loc;
+                        result.valid = false;
+                        return;
+                    }
+                    result.valid = true;
+                    result.error = {};
+                    return;
+                }
+            }
             
             auto& token = peek(this);
             if (!separator_token->label.empty() && token.label != separator_token->label) {
@@ -208,11 +225,7 @@ Parser::StmtMatch Parser::try_all_statements(std::vector<Parser::Rule>& rules, b
     } else if (longest_match_i > -1) {
         StmtMatch& longest_match = matches[longest_match_i];
         if (error_enabled){
-            std::vector<std::string> context;
-            for (auto& note : longest_match.error.context) {
-                context.push_back(note.message);
-            }
-            utils::error(longest_match.error.message, cxt, &longest_match.error.loc, false, true, context);
+            utils::error(longest_match.error, cxt, false, true);
         }
         return std::move(longest_match);
     }
@@ -276,6 +289,8 @@ void Parser::match_token(StmtMatch& result, TokenRule& exp_token, Token& token) 
             goto failed;
         }
 
+        pos += match.size;
+
         if (!exp_token.capture_name.empty()) {
             result.captures[exp_token.capture_name] = std::make_unique<ASTNode>(convert_match(&match));
         } else {
@@ -286,7 +301,7 @@ void Parser::match_token(StmtMatch& result, TokenRule& exp_token, Token& token) 
     result.valid = true;
     return;
 
-    failed:
+    failed: 
     result.valid = false;
 }
 

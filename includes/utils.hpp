@@ -8,7 +8,22 @@ class CompilerCxt;
 
 namespace utils {
 
-void error(std::string prompt, CompilerCxt &cxt, ErrorLocation *loc = nullptr, bool is_warning = false, bool fatal = true, std::vector<std::string> note_info = {});
+void error(
+    std::string prompt, 
+    CompilerCxt &cxt, 
+    ErrorLocation *loc = nullptr,
+    bool is_warning = false, 
+    bool fatal = true, 
+    std::vector<std::string> note_info = {}
+);
+
+void error(
+    ErrorInfo error, 
+    CompilerCxt &cxt, 
+    bool is_warning = false, 
+    bool fatal = true, 
+    bool is_note = false
+);
 
 std::filesystem::path &validate_path(const std::filesystem::path &path, CompilerCxt &cxt);
 std::filesystem::path get_path(std::string filename, CompilerCxt& cxt);

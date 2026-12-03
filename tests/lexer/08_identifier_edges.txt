@@ -1,0 +1,26 @@
+[1m[36m
+========== LEXER OUTPUT ==========
+[0m
+[1m[96mFile: C:\projects\full compiler\tests\lexer\08_identifier_edges.c
+[0m[1mID    LABEL         LINE      COLUMN    DATA
+[0m-----------------------------------------------
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m1         [0m[35m_
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m3         [0m[35munderscore
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m14        [0m[35m__dunder
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m23        [0m[35mname
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m28        [0m[35mname2
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m34        [0m[35mName
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m39        [0m[35mNAME
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m44        [0m[35mcamelCase
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m54        [0m[35msnake_case
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m1         [0m[35mx1
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m4         [0m[35m_9
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m7         [0m[35m__9
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m11        [0m[35mabc123
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m18        [0m[35mabc_123
+
+[1m[36m==================================
+[0m[91mError[0m in file '[96m[4mC:\projects\full compiler\tests\lexer\08_identifier_edges.c:1:14[0m'[0m:
+[94m>> expected a '(', got a 'identifier' <<
+
+[0m

@@ -13,6 +13,8 @@
 
 class PrattParser {
 public:
+    
+    // TODO: add a way to differ from parenthises, brackets and braces, so that "[)" is an error, and not a valid wrapper.
     enum TypeMask : uint32_t {
         None = 0,
         Value = 1 << 0,

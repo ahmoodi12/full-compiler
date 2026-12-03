@@ -1,0 +1,94 @@
+[1m[36m
+========== LEXER OUTPUT ==========
+[0m
+[1m[96mFile: C:\projects\full compiler\tests\grammar\03_functions.c
+[0m[1mID    LABEL         LINE      COLUMN    DATA
+[0m-----------------------------------------------
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m5         [0m[35madd
+[93m49    [0m[92m(             [0m[94m1         [0m[38;5;208m8         [0m[35m(
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m9         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m13        [0m[35ma
+[93m55    [0m[92m,             [0m[94m1         [0m[38;5;208m14        [0m[35m,
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m16        [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m20        [0m[35mb
+[93m50    [0m[92m)             [0m[94m1         [0m[38;5;208m21        [0m[35m)
+[93m51    [0m[92m{             [0m[94m1         [0m[38;5;208m23        [0m[35m{
+[93m24    [0m[92mreturn        [0m[94m2         [0m[38;5;208m5         [0m[35mreturn
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m12        [0m[35ma
+[93m44    [0m[92m+             [0m[94m2         [0m[38;5;208m14        [0m[35m+
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m16        [0m[35mb
+[93m53    [0m[92m;             [0m[94m2         [0m[38;5;208m17        [0m[35m;
+[93m52    [0m[92m}             [0m[94m3         [0m[38;5;208m1         [0m[35m}
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m1         [0m[35mvoid
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m6         [0m[35mnoop
+[93m49    [0m[92m(             [0m[94m4         [0m[38;5;208m10        [0m[35m(
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m11        [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m15        [0m[35ma
+[93m50    [0m[92m)             [0m[94m4         [0m[38;5;208m16        [0m[35m)
+[93m51    [0m[92m{             [0m[94m4         [0m[38;5;208m18        [0m[35m{
+[93m24    [0m[92mreturn        [0m[94m5         [0m[38;5;208m5         [0m[35mreturn
+[93m53    [0m[92m;             [0m[94m5         [0m[38;5;208m11        [0m[35m;
+[93m52    [0m[92m}             [0m[94m6         [0m[38;5;208m1         [0m[35m}
+[93m32    [0m[92midentifier    [0m[94m7         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m7         [0m[38;5;208m5         [0m[35mmain
+[93m49    [0m[92m(             [0m[94m7         [0m[38;5;208m9         [0m[35m(
+[93m50    [0m[92m)             [0m[94m7         [0m[38;5;208m10        [0m[35m)
+[93m51    [0m[92m{             [0m[94m7         [0m[38;5;208m12        [0m[35m{
+[93m32    [0m[92midentifier    [0m[94m8         [0m[38;5;208m5         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m8         [0m[38;5;208m9         [0m[35mresult
+[93m43    [0m[92m=             [0m[94m8         [0m[38;5;208m16        [0m[35m=
+[93m32    [0m[92midentifier    [0m[94m8         [0m[38;5;208m18        [0m[35madd
+[93m49    [0m[92m(             [0m[94m8         [0m[38;5;208m21        [0m[35m(
+[93m33    [0m[92mint_literal   [0m[94m8         [0m[38;5;208m22        [0m[35m10
+[93m55    [0m[92m,             [0m[94m8         [0m[38;5;208m24        [0m[35m,
+[93m33    [0m[92mint_literal   [0m[94m8         [0m[38;5;208m26        [0m[35m32
+[93m50    [0m[92m)             [0m[94m8         [0m[38;5;208m28        [0m[35m)
+[93m53    [0m[92m;             [0m[94m8         [0m[38;5;208m29        [0m[35m;
+[93m24    [0m[92mreturn        [0m[94m9         [0m[38;5;208m5         [0m[35mreturn
+[93m32    [0m[92midentifier    [0m[94m9         [0m[38;5;208m12        [0m[35mresult
+[93m53    [0m[92m;             [0m[94m9         [0m[38;5;208m18        [0m[35m;
+[93m52    [0m[92m}             [0m[94m10        [0m[38;5;208m1         [0m[35m}
+
+[1m[36m==================================
+[0m[1m[36m
+===== AST =====
+[0m [92mfunc_stmt[0m
+    |-- [95m@[0m[94mfunc_name[0m = [38;5;208m32[0m [92midentifier[0m [97madd[0m
+    |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    |--  [92m#func_arg[0m
+    |   |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    |   '- [95m@[0m[94mvar_name[0m = [38;5;208m32[0m [92midentifier[0m [97ma[0m
+    |--  [92m#func_arg[0m
+    |   |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    |   '- [95m@[0m[94mvar_name[0m = [38;5;208m32[0m [92midentifier[0m [97mb[0m
+    '-  [92m#block[0m
+        '-  [92mreturn_stmt[0m
+            '- [38;5;208m44[0m [92m+[0m [97m+[0m
+                |-- [38;5;208m32[0m [92midentifier[0m [97ma[0m
+                '- [38;5;208m32[0m [92midentifier[0m [97mb[0m
+
+ [92mfunc_stmt[0m
+    |-- [95m@[0m[94mfunc_name[0m = [38;5;208m32[0m [92midentifier[0m [97mnoop[0m
+    |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mvoid[0m
+    |--  [92m#func_arg[0m
+    |   |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    |   '- [95m@[0m[94mvar_name[0m = [38;5;208m32[0m [92midentifier[0m [97ma[0m
+    '-  [92m#block[0m
+        '-  [92mreturn_stmt[0m
+
+ [92mfunc_stmt[0m
+    |-- [95m@[0m[94mfunc_name[0m = [38;5;208m32[0m [92midentifier[0m [97mmain[0m
+    |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    '-  [92m#block[0m
+        |--  [92mdecl_stmt[0m
+        |   |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+        |   |-- [95m@[0m[94mvalue[0m = [38;5;208m32[0m [92mfunc_call[0m [97madd[0m
+        |   |   |-- [38;5;208m33[0m [92mint_literal[0m [97m10[0m
+        |   |   '- [38;5;208m33[0m [92mint_literal[0m [97m32[0m
+        |   '- [95m@[0m[94mvar_name[0m = [38;5;208m32[0m [92midentifier[0m [97mresult[0m
+        '-  [92mreturn_stmt[0m
+            '- [38;5;208m32[0m [92midentifier[0m [97mresult[0m
+
+[1m[36m===============
+[0m

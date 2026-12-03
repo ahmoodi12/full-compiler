@@ -147,15 +147,9 @@ PrattParser::ExprResult PrattParser::parse_atom() {
     }
 
     
-    return {.error = {"invalid atom: " + tok.label, tok.loc}};
+    return {.error = {"unexpected token '" + tok.label + "' while parsing an expression", tok.loc}};
 }
 
-
-/* TODO: refractor this to be more generic and less hardcoded for function calls and ternary operators.
- have , infix using lbp and rbp, wrappers like parentheses and brackets, they get attached to the left node easily representing function calls,
-and a representation of infinite precedence for representing prefix, postfix and ternary operators with infix.
-i need to also handle if two infinite precedence operators are fighting for the same node. most likely just give one of them hardcoded priority.
-*/
  PrattParser::ExprResult PrattParser::parse_expr(uint16_t rbp) {
     if (eof(this)) return {};
     ExprResult left_expr = parse_atom();
@@ -168,7 +162,11 @@ i need to also handle if two infinite precedence operators are fighting for the 
         auto rule_pair = find_rule(tok);
         Rule* rule = rule_pair.first;
 
-        if (!rule) return {.error = rule_pair.second};
+        if (!rule) {
+            ExprResult res = {.error = rule_pair.second};
+            res.error.context = {ErrorInfo{"did you forget to terminate the expression?", tok.loc}};
+            return res;
+        };
         if (has(rule->type_mask, ExprTerminator)) {
             return {std::move(left)};
         }
@@ -184,44 +182,77 @@ i need to also handle if two infinite precedence operators are fighting for the 
             auto rule_pair = find_rule(peek(this));
             if (!rule_pair.first) return {.error = rule_pair.second};
             
+            std::pair<Rule*, ErrorInfo> next_pair;
+            Rule* next;
             bool is_call = false;
-            if (!has(rule_pair.first->type_mask, ClosingWrapper)) {
-                while (true) {
-                    ExprResult arg_expr = parse_expr(0);
+            bool got_sep = false;
 
-                    if (!valid_expr(arg_expr)) return arg_expr;
-                    ASTNode& arg = arg_expr.node;
+            goto start;
+            while (true) {
+                if (eof(this)) {
+                    return {.error = {"unclosed wrapper '" + rule->label + "'", tokens->back().loc}};
+                }
 
-                    add_child(left, arg);
+                next_pair = find_rule(peek(this));
+                next = next_pair.first;
+                if (!next) return {.error = next_pair.second};
 
-                    if (eof(this)) {
-                        return {.error = {"unclosed wrapper '" + rule->label + "'", tokens->back().loc}};
+                if (has(next->type_mask, ClosingWrapper)) {
+                    if (got_sep) {
+                        return {.error = {"expected a '" + rule->label + "' after the separator but got a '" + next->label + "'", tokens->back().loc}};
                     }
+                    consume(this);
+                    break;
+                }
 
-                    auto next_pair = find_rule(peek(this));
-                    Rule* next = next_pair.first;
-                    if (!next) return {.error = next_pair.second};
+                next_pair = find_rule(peek(this));
+                next = next_pair.first;
+                if (!next) return {.error = next_pair.second};
 
-                    if (has(next->type_mask, ClosingWrapper)) {
-                        consume(this);
-                        break;
-                    }
-
-                    // comma / separator
-                    if (has(next->type_mask, ArgSep)) {
-                        consume(this);
-                        is_call = true;
-                        continue;
-                    }
-
+                // comma / separator
+                if (has(next->type_mask, ArgSep)) {
+                    consume(this);
+                    got_sep = is_call = true;
+                } else {
                     return {.error = {"invalid function argument separator", next_pair.second.loc}};
                 }
-            } else {
-                consume(this);
+
+                start:
+                if (eof(this)) {
+                    return {.error = {"unclosed wrapper '" + rule->label + "'", tokens->back().loc}};
+                }
+
+                next_pair = find_rule(peek(this));
+                next = next_pair.first;
+                if (!next) return {.error = next_pair.second};
+
+                if (has(next->type_mask, ClosingWrapper)) {
+                    if (got_sep) {
+                        return {.error = {"expected a '" + rule->label + "' after the separator but got a '" + next->label + "'", tokens->back().loc}};
+                    }
+                    consume(this);
+                    break;
+                }
+
+                ExprResult arg_expr = parse_expr(0);
+
+                if (!valid_expr(arg_expr)) {
+                    if (is_call) {
+                        arg_expr.error.context = {ErrorInfo{"expected a function argument but got an invalid expression", peek(this).loc}};
+                    } else {
+                        arg_expr.error.context = {ErrorInfo{"expected a wrapper content but got an invalid expression", peek(this).loc}};
+                    }
+                    return arg_expr;
+                };
+
+                ASTNode& arg = arg_expr.node;
+
+                add_child(left, arg);
+
+                got_sep = false;
             }
 
-            if (is_call) left.token.label = "func_call";
-            else left.token.label = "wrapper_contents";
+            left.token.label = is_call ? "func_call" : "wrapper_contents";
 
             continue;
         }

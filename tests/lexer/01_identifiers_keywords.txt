@@ -1,0 +1,55 @@
+[1m[36m
+========== LEXER OUTPUT ==========
+[0m
+[1m[96mFile: C:\projects\full compiler\tests\lexer\01_identifiers_keywords.c
+[0m[1mID    LABEL         LINE      COLUMN    DATA
+[0m-----------------------------------------------
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m5         [0m[35mmain
+[93m49    [0m[92m(             [0m[94m1         [0m[38;5;208m9         [0m[35m(
+[93m50    [0m[92m)             [0m[94m1         [0m[38;5;208m10        [0m[35m)
+[93m51    [0m[92m{             [0m[94m1         [0m[38;5;208m12        [0m[35m{
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m5         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m9         [0m[35mcount
+[93m43    [0m[92m=             [0m[94m2         [0m[38;5;208m15        [0m[35m=
+[93m33    [0m[92mint_literal   [0m[94m2         [0m[38;5;208m17        [0m[35m42
+[93m53    [0m[92m;             [0m[94m2         [0m[38;5;208m19        [0m[35m;
+[93m32    [0m[92midentifier    [0m[94m3         [0m[38;5;208m5         [0m[35mfloat
+[93m32    [0m[92midentifier    [0m[94m3         [0m[38;5;208m11        [0m[35mratio
+[93m43    [0m[92m=             [0m[94m3         [0m[38;5;208m17        [0m[35m=
+[93m34    [0m[92mfloat_literal [0m[94m3         [0m[38;5;208m19        [0m[35m3.1415
+[93m53    [0m[92m;             [0m[94m3         [0m[38;5;208m25        [0m[35m;
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m5         [0m[35mchar
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m10        [0m[35mletter
+[93m43    [0m[92m=             [0m[94m4         [0m[38;5;208m17        [0m[35m=
+[93m36    [0m[92mchar_literal  [0m[94m4         [0m[38;5;208m19        [0m[35m'x'
+[93m53    [0m[92m;             [0m[94m4         [0m[38;5;208m22        [0m[35m;
+[93m24    [0m[92mreturn        [0m[94m5         [0m[38;5;208m5         [0m[35mreturn
+[93m32    [0m[92midentifier    [0m[94m5         [0m[38;5;208m12        [0m[35mcount
+[93m53    [0m[92m;             [0m[94m5         [0m[38;5;208m17        [0m[35m;
+[93m52    [0m[92m}             [0m[94m6         [0m[38;5;208m1         [0m[35m}
+
+[1m[36m==================================
+[0m[1m[36m
+===== AST =====
+[0m [92mfunc_stmt[0m
+    |-- [95m@[0m[94mfunc_name[0m = [38;5;208m32[0m [92midentifier[0m [97mmain[0m
+    |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    '-  [92m#block[0m
+        |--  [92mdecl_stmt[0m
+        |   |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+        |   |-- [95m@[0m[94mvalue[0m = [38;5;208m33[0m [92mint_literal[0m [97m42[0m
+        |   '- [95m@[0m[94mvar_name[0m = [38;5;208m32[0m [92midentifier[0m [97mcount[0m
+        |--  [92mdecl_stmt[0m
+        |   |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mfloat[0m
+        |   |-- [95m@[0m[94mvalue[0m = [38;5;208m34[0m [92mfloat_literal[0m [97m3.1415[0m
+        |   '- [95m@[0m[94mvar_name[0m = [38;5;208m32[0m [92midentifier[0m [97mratio[0m
+        |--  [92mdecl_stmt[0m
+        |   |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mchar[0m
+        |   |-- [95m@[0m[94mvalue[0m = [38;5;208m36[0m [92mchar_literal[0m [97m'x'[0m
+        |   '- [95m@[0m[94mvar_name[0m = [38;5;208m32[0m [92midentifier[0m [97mletter[0m
+        '-  [92mreturn_stmt[0m
+            '- [38;5;208m32[0m [92midentifier[0m [97mcount[0m
+
+[1m[36m===============
+[0m

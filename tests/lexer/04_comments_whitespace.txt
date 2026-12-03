@@ -1,0 +1,35 @@
+[1m[36m
+========== LEXER OUTPUT ==========
+[0m
+[1m[96mFile: C:\projects\full compiler\tests\lexer\04_comments_whitespace.c
+[0m[1mID    LABEL         LINE      COLUMN    DATA
+[0m-----------------------------------------------
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m25        [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m2         [0m[38;5;208m31        [0m[35m=
+[93m33    [0m[92mint_literal   [0m[94m2         [0m[38;5;208m33        [0m[35m1
+[93m53    [0m[92m;             [0m[94m2         [0m[38;5;208m34        [0m[35m;
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m1         [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m4         [0m[38;5;208m7         [0m[35m=
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m9         [0m[35mvalue
+[93m44    [0m[92m+             [0m[94m4         [0m[38;5;208m15        [0m[35m+
+[93m33    [0m[92mint_literal   [0m[94m4         [0m[38;5;208m17        [0m[35m1
+[93m53    [0m[92m;             [0m[94m4         [0m[38;5;208m18        [0m[35m;
+
+[1m[36m==================================
+[0m[1m[36m
+===== AST =====
+[0m [92mdecl_stmt[0m
+    |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    |-- [95m@[0m[94mvalue[0m = [38;5;208m33[0m [92mint_literal[0m [97m1[0m
+    '- [95m@[0m[94mvar_name[0m = [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+
+ [92mexpression[0m
+    '- [38;5;208m43[0m [92m=[0m [97m=[0m
+        |-- [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+        '- [38;5;208m44[0m [92m+[0m [97m+[0m
+            |-- [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+            '- [38;5;208m33[0m [92mint_literal[0m [97m1[0m
+
+[1m[36m===============
+[0m

@@ -1,7 +1,7 @@
 int add(int a, int b) {
     return a + b;
 }
-void noop() {
+void noop(int a) {
     return;
 }
 int main() {
