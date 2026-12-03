@@ -16,17 +16,7 @@ class Parser {
         "",
         T::Object,
         {
-            {"expr definition", T::Object, {
-                {".+", T::Object, {
-                    {"([rl]bp|precedence)", T::Int, {}, true},
-                    {"associativity", T::String, {}, true},
-                    {"(postfix bp|prefix bp)", T::Int, {}, true},
-                    {"types", T::Array, {
-                        {"(func call|value|prefix|infix|postfix|opening wrapper|closing wrapper|ternary separator|ternary|argument separator|expr terminator)", T::String}
-                    }},
-                    {"matching wrapper", T::String, {}, true}
-                }}
-            }},
+            PrattParser::json_schema,
 
             {"grammar", T::Object, {
                 {"(statement rules|variables)", T::Object, {

@@ -7,6 +7,8 @@
 #include "json.hpp"
 #include "lexer.hpp"
 #include "error_info.hpp"
+#include "rule_base.hpp"
+#include "json_validator.hpp"
 
 #include <unordered_map>
 #include <vector>
@@ -56,6 +58,18 @@ public:
         {"func call", FuncCall}
     };
 
+    using T = JsonType;
+    inline static const JsonValidator<ordered_json>::Schema json_schema = {"expr definition", T::Object, {
+            {".+", T::Object, {
+                {"([rl]bp|precedence)", T::Int, {}, true},
+                {"associativity", T::String, {}, true},
+                {"(postfix bp|prefix bp)", T::Int, {}, true},
+                {"types", T::Array, {
+                    {"(func call|value|prefix|infix|postfix|opening wrapper|closing wrapper|ternary separator|ternary|argument separator|expr terminator)", T::String}
+                }},
+                {"matching wrapper", T::String, {}, true}
+            }}
+        }};
 
     CompilerCxt& cxt;
 

@@ -87,7 +87,7 @@ int main(int argc, char **argv)
 
     Lexer lexer(cxt, cxt.config_folder / "lex_config.json");
     Parser parser(cxt, cxt.config_folder / "parse_config.json", lexer);
-
+    
     std::vector<Token> lex_output = lexer.run(utils::read_file(cxt.program_files.front(), cxt));
 
     if (cxt.debug_mode) {
