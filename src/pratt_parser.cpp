@@ -86,6 +86,26 @@ void PrattParser::load_json(ordered_json& data, Lexer& lexer) {
             rule.lbp = value["postfix bp"];
         }
 
+        if (has(rule.type_mask, OpeningWrapper)) {
+            if (!value.contains("matching wrapper")) {
+                utils::error(rule.label + " expression definition missing the matching closing wrapper: ", cxt);
+            }
+            for (auto& r : rules) {
+                if (r.label == value["matching wrapper"].get<std::string>()) {
+                    if (!has(r.type_mask, ClosingWrapper)) {
+                        utils::error("the expression '" + rule.label + "' matching closing wrapper '" + r.label + "' isn't defined as a closing wrapper.", cxt);
+                    }
+                    rule.matching_wrapper = &r;
+                    r.matching_wrapper = &rule;
+                    break;
+                }
+            }
+            if (!rule.matching_wrapper) {
+                utils::error(ErrorInfo{"the expression '" + rule.label + "' matching closing wrapper '" + value["matching wrapper"].get<std::string>() + "' wasn't found.",
+                    .context = {ErrorInfo{"try putting the closing wrappers before the opening wrappers in the expression definition list"}}}, cxt);
+            }
+        }
+
         rules.push_back(rule);
     }
 
@@ -132,15 +152,15 @@ PrattParser::ExprResult PrattParser::parse_atom() {
         if (!valid_expr(expr)) return expr;
 
         if (eof(this)) {
-            return {.error = {"expected closing wrapper", tokens->back().loc}};
+            return {.error = {"expected closing wrapper but the file ended", tokens->back().loc}};
         }
 
-        // closing parenthesis
-        auto rule_pair = find_rule(consume(this));
-        if (!rule_pair.first) {return {.error = rule_pair.second};}
+        auto closing_wrapper_pair = find_rule(consume(this));
+        if (!closing_wrapper_pair.first) {return {.error = closing_wrapper_pair.second};}
+        auto closing_wrapper = closing_wrapper_pair.first;
 
-        if (!has(rule_pair.first->type_mask, ClosingWrapper)) {
-            return {.error = {"expected closing wrapper", rule_pair.second.loc}};
+        if (!has(closing_wrapper->type_mask, ClosingWrapper) || closing_wrapper != rule->matching_wrapper) {
+            return {.error = {"expected a '" + rule->matching_wrapper->label + "'", closing_wrapper_pair.second.loc}};
         }
 
         return expr;
@@ -171,20 +191,21 @@ PrattParser::ExprResult PrattParser::parse_atom() {
             return {std::move(left)};
         }
 
+        // function calls such as foo(a) and foo() might be incorrectly classified as wrapper_contents instead of func_call.
         if (has(rule->type_mask, OpeningWrapper)) {
+            bool is_call = has(rule->type_mask, FuncCall);
+            left.token.label = is_call ? "func_call" : "wrapper_contents";
 
             consume(this);
 
             if (eof(this)) {
-                return {.error = {"unclosed wrapper '" + rule->label + "'", tokens->back().loc}};
+                return {.error = {std::string("unclosed ") + 
+                    (is_call ? "function call" : "wrapper") + 
+                    " '" + rule->label + "'", tokens->back().loc}};
             }
-
-            auto rule_pair = find_rule(peek(this));
-            if (!rule_pair.first) return {.error = rule_pair.second};
             
             std::pair<Rule*, ErrorInfo> next_pair;
             Rule* next;
-            bool is_call = false;
             bool got_sep = false;
 
             goto start;
@@ -201,6 +222,9 @@ PrattParser::ExprResult PrattParser::parse_atom() {
                     if (got_sep) {
                         return {.error = {"expected a '" + rule->label + "' after the separator but got a '" + next->label + "'", tokens->back().loc}};
                     }
+                    if (next != rule->matching_wrapper) {
+                        return {.error = {"expected a '" + rule->matching_wrapper->label + "' but got a '" + next->label + "'", next_pair.second.loc}};
+                    }
                     consume(this);
                     break;
                 }
@@ -212,7 +236,7 @@ PrattParser::ExprResult PrattParser::parse_atom() {
                 // comma / separator
                 if (has(next->type_mask, ArgSep)) {
                     consume(this);
-                    got_sep = is_call = true;
+                    got_sep = true;
                 } else {
                     return {.error = {"invalid function argument separator", next_pair.second.loc}};
                 }
@@ -251,9 +275,6 @@ PrattParser::ExprResult PrattParser::parse_atom() {
 
                 got_sep = false;
             }
-
-            left.token.label = is_call ? "func_call" : "wrapper_contents";
-
             continue;
         }
 
@@ -305,11 +326,15 @@ PrattParser::ExprResult PrattParser::parse_atom() {
         ASTNode node;
         node.token = op;
 
+        if (has(rule->type_mask, Postfix)){
+            add_child(left, node);
+            continue;
+        }
         add_child(node, left);
 
         left = std::move(node);
 
-        if (has(rule->type_mask, Postfix)) break;
+
         
         ExprResult right_expr = parse_expr(rule->rbp);
 

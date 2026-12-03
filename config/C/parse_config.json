@@ -1,24 +1,28 @@
 {
   "expr definition": {
-    "(": {
-      "types": [
-        "opening wrapper"
-      ]
-    },
-    "[": {
-      "types": [
-        "opening wrapper"
-      ]
-    },
     ")": {
       "types": [
-        "closing wrapper"
+        "closing wrapper",
+        "func call"
       ]
     },
     "]": {
       "types": [
         "closing wrapper"
       ]
+    },
+    "(": {
+      "types": [
+        "opening wrapper",
+        "func call"
+      ],
+      "matching wrapper": ")"
+    },
+    "[": {
+      "types": [
+        "opening wrapper"
+      ],
+      "matching wrapper": "]"
     },
     "identifier": {
       "types": [

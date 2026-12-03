@@ -6,116 +6,94 @@
 
 namespace utils {
 
-void error(std::string prompt, CompilerCxt& cxt, ErrorLocation* loc, bool is_warning, bool fatal, std::vector<std::string> note_info) {
-    if (!cxt.show_warnings && is_warning) return;
+void error(
+    ErrorInfo error,
+    CompilerCxt& cxt,
+    bool is_warning,
+    bool fatal,
+    bool is_note
+) {
+    if (!cxt.show_warnings && is_warning)
+        return;
 
-    if (is_warning) {
-        std::cerr << ansiColors::yellow
-             << "Warning";
-    } else {
-        const char* color = ansiColors::orange;
-
-        if (fatal) {
-            color = ansiColors::bright_red;
-        }
-
-        std::cerr << color
-             << "Error";
-    }
-
-    if (cxt.current_file && !cxt.current_file->empty()) {
-        std::cerr << ansiColors::reset
-            << " in file '"
-            << ansiColors::bright_cyan
-            << ansiColors::underline
-            << cxt.current_file->string();
-
-            if (loc) {
-                std::cerr << ":"
-                << loc->line
-                << ":"
-                << loc->column;
-            }        
-            
-        std::cerr << ansiColors::reset << "'";
-    }
-
-    std::cerr << ansiColors::reset
-         << ":\n";
-
-    std::cerr << ansiColors::bright_blue
-         << ">> "
-         << prompt
-         << " <<\n\n"
-         << ansiColors::reset;
-
-    if (!note_info.empty()) {
-        for (auto& note : note_info) {
-            std::cout << ansiColors::orange << "note:\n" << ansiColors::reset << note << std::endl;
-        }
-    }
-
-    if (!is_warning && fatal) {
-        std::exit(1);
-    }
-}
-
-void error(ErrorInfo error, CompilerCxt& cxt, bool is_warning, bool fatal, bool is_note) {
-    if (!cxt.show_warnings && is_warning) return;
+    // Determine message type and color
+    const char* label;
+    const char* color;
 
     if (is_note) {
-        std::cerr << ansiColors::orange
-             << "note";
-    } else if (is_warning) {
-        std::cerr << ansiColors::yellow
-             << "Warning";
-    } else {
-        const char* color = ansiColors::orange;
-
-        if (fatal) {
-            color = ansiColors::bright_red;
-        }
-
-        std::cerr << color
-             << "Error";
+        label = "note";
+        color = ansiColors::orange;
+    }
+    else if (is_warning) {
+        label = "Warning";
+        color = ansiColors::yellow;
+    }
+    else {
+        label = "Error";
+        color = fatal
+            ? ansiColors::bright_red
+            : ansiColors::orange;
     }
 
+    std::cerr << color << label;
+
+    // File information
     if (cxt.current_file && !cxt.current_file->empty()) {
         std::cerr << ansiColors::reset
-            << " in file '"
-            << ansiColors::bright_cyan
-            << ansiColors::underline
-            << cxt.current_file->string();
+                  << " in file '"
+                  << ansiColors::bright_cyan
+                  << ansiColors::underline
+                  << cxt.current_file->string();
 
+        if (error.loc.line >= 0 && error.loc.column >= 0) {
             std::cerr << ":"
-            << error.loc.line
-            << ":"
-            << error.loc.column;
-            
-            
+                      << error.loc.line
+                      << ":"
+                      << error.loc.column;
+        }
+
         std::cerr << ansiColors::reset << "'";
     }
 
-    std::cerr << ansiColors::reset
-         << ":\n";
+    // Main message
+    std::cerr << ansiColors::reset << ":\n"
+              << ansiColors::bright_blue
+              << ">> "
+              << error.message
+              << " <<\n\n"
+              << ansiColors::reset;
 
-    std::cerr << ansiColors::bright_blue
-         << ">> "
-         << error.message
-         << " <<\n\n"
-         << ansiColors::reset;
-
-    if (!error.context.empty()) {
-        for (auto& note : error.context) {
-            utils::error(note, cxt, is_warning, fatal, 1);
-        }
+    // Context notes
+    for (const auto& note : error.context) {
+        utils::error(note, cxt, is_warning, fatal, true);
     }
 
-    if (!is_warning && fatal) {
+    if (!is_warning && !is_note && fatal) {
         std::exit(1);
     }
 }
 
+void error(
+    std::string prompt,
+    CompilerCxt& cxt,
+    ErrorLocation* loc,
+    bool is_warning,
+    bool fatal,
+    std::vector<std::string> note_info
+) {
+    ErrorInfo info;
+
+    info.message = std::move(prompt);
+
+    if (loc)
+        info.loc = *loc;
+
+    for (const auto& note : note_info) {
+        info.context.push_back(ErrorInfo{note, info.loc});
+    }
+
+    utils::error(info, cxt, is_warning, fatal);
+}
 
 std::filesystem::path &validate_path(const std::filesystem::path &path, CompilerCxt &cxt)
 {

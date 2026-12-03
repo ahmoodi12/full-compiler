@@ -62,13 +62,13 @@ void parse_args(CompilerCxt& cxt, int argc, char **argv) {
         cxt.debug_mode = args["trace"].as<bool>();
     }
 
-    cxt.program_files.push_back(utils::get_path(args["program"].as<std::string>(), cxt));
+    cxt.program_files.push_back(utils::get_path(args["program"].as<std::string>(), cxt).make_preferred());
     cxt.program_file = &cxt.program_files.front();
 
-    cxt.config_folder = utils::get_path(args["config"].as<std::string>(), cxt);
+    cxt.config_folder = utils::get_path(args["config"].as<std::string>(), cxt).make_preferred();
 
     if (args.count("o")){
-        cxt.output_file = utils::get_path(args["o"].as<std::string>(), cxt);
+        cxt.output_file = utils::get_path(args["o"].as<std::string>(), cxt).make_preferred();
     } else {
         cxt.output_file = cxt.program_files.front();
         cxt.output_file.replace_extension(".asm");

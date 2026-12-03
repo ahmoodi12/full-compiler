@@ -22,8 +22,9 @@ class Parser {
                     {"associativity", T::String, {}, true},
                     {"(postfix bp|prefix bp)", T::Int, {}, true},
                     {"types", T::Array, {
-                        {"(value|prefix|infix|postfix|opening wrapper|closing wrapper|ternary separator|ternary|argument separator|expr terminator)", T::String}
-                    }}
+                        {"(func call|value|prefix|infix|postfix|opening wrapper|closing wrapper|ternary separator|ternary|argument separator|expr terminator)", T::String}
+                    }},
+                    {"matching wrapper", T::String, {}, true}
                 }}
             }},
 

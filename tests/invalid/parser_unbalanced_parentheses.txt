@@ -19,6 +19,6 @@
 
 [1m[36m==================================
 [0m[91mError[0m in file '[96m[4mC:\projects\full compiler\tests\invalid\parser_unbalanced_parentheses.c:2:18[0m'[0m:
-[94m>> expected closing wrapper <<
+[94m>> expected a ')' <<
 
 [0m

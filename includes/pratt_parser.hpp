@@ -26,14 +26,15 @@ public:
         ClosingWrapper = 1 << 6,
         ArgSep = 1 << 7,
         TernarySeperator = 1 << 8,
-        ExprTerminator = 1 << 9
+        ExprTerminator = 1 << 9,
+        FuncCall = 1 << 10,
     };
 
     struct Rule : RuleBase {
         uint32_t type_mask = 0;
         uint16_t lbp = 0;
         uint16_t rbp = 0;
-        
+        Rule* matching_wrapper = nullptr;  // for opening and closing wrappers
     };
 
     struct ExprResult {
@@ -51,7 +52,8 @@ public:
         {"closing wrapper", ClosingWrapper},
         {"argument separator", ArgSep},
         {"ternary separator", TernarySeperator},
-        {"expr terminator", ExprTerminator}
+        {"expr terminator", ExprTerminator},
+        {"func call", FuncCall}
     };
 
 

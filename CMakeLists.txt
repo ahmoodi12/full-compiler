@@ -9,7 +9,7 @@ file(GLOB SOURCES src/*.cpp)
 add_executable(compiler_main ${SOURCES})
 target_include_directories(compiler_main PRIVATE includes/)
 
-file(GLOB TEST_SOURCES test/*.cpp)
+file(GLOB TEST_SOURCES tests/*.cpp)
 
 add_executable(compiler_tests ${TEST_SOURCES} 
 src/utils.cpp 
