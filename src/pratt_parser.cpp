@@ -90,18 +90,19 @@ void PrattParser::load_json(ordered_json& data, Lexer& lexer) {
             if (!value.contains("matching wrapper")) {
                 utils::error(rule.label + " expression definition missing the matching closing wrapper: ", cxt);
             }
-            for (auto& r : rules) {
+            for (int i = 0; i < rules.size(); i++) {
+                auto& r = rules[i];
                 if (r.label == value["matching wrapper"].get<std::string>()) {
                     if (!has(r.type_mask, ClosingWrapper)) {
                         utils::error("the expression '" + rule.label + "' matching closing wrapper '" + r.label + "' isn't defined as a closing wrapper.", cxt);
                     }
-                    rule.matching_wrapper = &r;
-                    r.matching_wrapper = &rule;
+                    rule.matching_wrapper = i;
+                    r.matching_wrapper = rules.size();
                     break;
                 }
             }
-            if (!rule.matching_wrapper) {
-                utils::error(ErrorInfo{"the expression '" + rule.label + "' matching closing wrapper '" + value["matching wrapper"].get<std::string>() + "' wasn't found.",
+            if (rule.matching_wrapper < 0 || rule.matching_wrapper >= rules.size()) {
+                utils::error(ErrorInfo{"the '" + rule.label + "' expressions matching closing wrapper '" + value["matching wrapper"].get<std::string>() + "' wasn't found.",
                     .context = {ErrorInfo{"try putting the closing wrappers before the opening wrappers in the expression definition list"}}}, cxt);
             }
         }
@@ -159,8 +160,8 @@ PrattParser::ExprResult PrattParser::parse_atom() {
         if (!closing_wrapper_pair.first) {return {.error = closing_wrapper_pair.second};}
         auto closing_wrapper = closing_wrapper_pair.first;
 
-        if (!has(closing_wrapper->type_mask, ClosingWrapper) || closing_wrapper != rule->matching_wrapper) {
-            return {.error = {"expected a '" + rule->matching_wrapper->label + "'", closing_wrapper_pair.second.loc}};
+        if (!has(closing_wrapper->type_mask, ClosingWrapper) || closing_wrapper != &rules[rule->matching_wrapper]) {
+            return {.error = {"expected a '" + rules[rule->matching_wrapper].label + "'", closing_wrapper_pair.second.loc}};
         }
 
         return expr;
@@ -222,8 +223,8 @@ PrattParser::ExprResult PrattParser::parse_atom() {
                     if (got_sep) {
                         return {.error = {"expected a '" + rule->label + "' after the separator but got a '" + next->label + "'", tokens->back().loc}};
                     }
-                    if (next != rule->matching_wrapper) {
-                        return {.error = {"expected a '" + rule->matching_wrapper->label + "' but got a '" + next->label + "'", next_pair.second.loc}};
+                    if (next != &rules[rule->matching_wrapper]) {
+                        return {.error = {"expected a '" + rules[rule->matching_wrapper].label + "' but got a '" + next->label + "'", next_pair.second.loc}};
                     }
                     consume(this);
                     break;
@@ -251,9 +252,13 @@ PrattParser::ExprResult PrattParser::parse_atom() {
                 if (!next) return {.error = next_pair.second};
 
                 if (has(next->type_mask, ClosingWrapper)) {
+                    if (next != &rules[rule->matching_wrapper]) {
+                        return {.error = {"expected a '" + rules[rule->matching_wrapper].label + "' but got a '" + next->label + "'", next_pair.second.loc}};
+                    }
                     if (got_sep) {
                         return {.error = {"expected a '" + rule->label + "' after the separator but got a '" + next->label + "'", tokens->back().loc}};
                     }
+
                     consume(this);
                     break;
                 }
