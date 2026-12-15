@@ -21,26 +21,28 @@ bool PrattParser::valid_expr(PrattParser::ExprResult& expr) {
     return expr.error.message.empty();
 }
 
-PrattParser::PrattParser(CompilerCxt& cxt, std::vector<Rule> rules, int64_t& pos)
-    : cxt(cxt), rules(std::move(rules)), pos(pos) {
+PrattParser::PrattParser(
+    CompilerCxt& cxt, 
+    int64_t& pos, 
+    Lexer& lex, 
+    std::filesystem::path file) : cxt(cxt), pos(pos), lexer(lex), json_validator(cxt, json_schema) {
+        if (!std::filesystem::exists(file)) return;
+        auto old_file = cxt.current_file;
+        cxt.current_file = &file;
 
-    // build lookup tables
-    for (auto& r : this->rules) {
-        by_id[r.id] = &r;
-        by_label[r.label] = &r;
-    }
+        auto pratt_config = load_and_validate_json<ordered_json>(cxt, file, json_validator);
+        load_json(pratt_config);
+        cxt.current_file = old_file;    
 }
 
-void PrattParser::load_json(ordered_json& data, Lexer& lexer) {
+void PrattParser::load_json(ordered_json& data) {
     rules.clear();
     by_id.clear();
     by_label.clear();
 
-    auto& expr_data = data.at("expr definition");
+    rules.reserve(data.size());
 
-    rules.reserve(expr_data.size());
-
-    for (auto& [key, value] : expr_data.items()) {
+    for (auto& [key, value] : data.at("expr definitions").items()) {
         Rule rule;
 
         Lexer::Rule* lex_rule = lexer.find_lex_rule(key);

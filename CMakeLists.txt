@@ -17,7 +17,7 @@ src/json_validator.cpp
 src/lexer.cpp 
 src/parser.cpp 
 src/pratt_parser.cpp 
-src/macro_preprocessor.cpp
+src/macro_processor.cpp
 )
 
 target_include_directories(compiler_tests PRIVATE includes/) 

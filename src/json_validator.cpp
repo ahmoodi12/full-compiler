@@ -135,7 +135,7 @@ bool JsonValidator<Json>::validate_children(
             }
 
             if (report_error) {
-                utils::error("Missing field (pattern): " + child.name, cxt, {}, false, false);
+                utils::error("Missing field: " + child.name, cxt, {}, false, false);
             }
 
             return false;

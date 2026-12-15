@@ -46,7 +46,7 @@ class JsonValidator {
 public:
     struct Schema {
         std::string name;
-        JsonType type = JsonType::Object;
+        JsonType type;
         std::vector<Schema> fields;
         bool optional = false;
         bool is_tuple = false;

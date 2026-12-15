@@ -1,0 +1,61 @@
+#include "combined_include.hpp"
+#include "pratt_parser.hpp"
+#include "parser.hpp"
+#include "compiler_cxt.hpp"
+#include "lexer.hpp"
+#include "json_validator.hpp"
+
+class  MacroProcessor {
+public:
+    Parser macro_parser;
+    PrattParser pratt_parser;
+    CompilerCxt& cxt;
+    Lexer& lexer;
+    int64_t pos = 0;
+
+    using T = JsonType;
+    using S = JsonValidator<ordered_json>::Schema;
+    std::vector<S> macro_fields = [this]() {
+        std::vector<S> fields = macro_parser.json_schema.fields;
+        fields.push_back(S{"properties", T::Object, {
+            S{".+", T::Object, {
+                S{"types", T::Array, {
+                    S{"include", T::String}
+                }},
+                S{"filename", T::String, {}, true},
+                S{"path wrapper", T::Array, {
+                    S{"", T::String},
+                    S{"", T::String}
+                }, true}
+            }}
+        }});
+        return fields;
+    }();
+
+    S json_schema {
+        "", T::Object, {
+            //PrattParser::json_schema,
+            {"macros", T::Object, {
+                macro_fields
+            }}
+        }
+    };   
+
+    struct IncludeMacro {
+        Parser::Rule* statement_rule = nullptr;
+        std::string filename_capture;
+        std::array<std::string, 2> path_wrapper;
+    };
+
+    IncludeMacro include_macro;
+
+    JsonValidator<ordered_json> json_validator;
+    std::vector<Token>* tokens = nullptr;
+    std::unordered_set<std::string> start_tokens;   // start tokens to the macros
+
+    void find_start_toks();
+
+    MacroProcessor(CompilerCxt &Cxt, Lexer &lex, std::filesystem::path file, std::filesystem::path pratt_file);
+
+    std::vector<Token> run(std::vector<Token> *input);
+};

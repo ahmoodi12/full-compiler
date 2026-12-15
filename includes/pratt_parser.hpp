@@ -4,7 +4,6 @@
 #include "compiler_cxt.hpp"
 #include "ast.hpp"
 #include "token.hpp"
-#include "json.hpp"
 #include "lexer.hpp"
 #include "error_info.hpp"
 #include "rule_base.hpp"
@@ -59,7 +58,9 @@ public:
     };
 
     using T = JsonType;
-    inline static const JsonValidator<ordered_json>::Schema json_schema = {"expr definition", T::Object, {
+
+    JsonValidator<ordered_json>::Schema json_schema {
+        "expr definitions", T::Object, {
             {".+", T::Object, {
                 {"([rl]bp|precedence)", T::Int, {}, true},
                 {"associativity", T::String, {}, true},
@@ -72,6 +73,8 @@ public:
         }};
 
     CompilerCxt& cxt;
+    Lexer& lexer;
+    JsonValidator<ordered_json> json_validator;
 
     std::vector<Rule> rules;
     std::unordered_map<uint32_t, Rule*> by_id;
@@ -80,9 +83,9 @@ public:
     std::vector<Token>* tokens = nullptr;
     int64_t& pos;
 
-    PrattParser(CompilerCxt& cxt, std::vector<Rule> rules, int64_t& pos);
+    PrattParser(CompilerCxt &cxt, int64_t &pos, Lexer &lex, std::filesystem::path file = "");
 
-    void load_json(ordered_json &data, Lexer &lexer);
+    void load_json(ordered_json& data);
 
     PrattParser::ExprResult parse_atom();
 

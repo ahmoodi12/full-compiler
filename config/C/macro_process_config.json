@@ -1,0 +1,19 @@
+{
+    "macros": {
+        "grammar": {
+            "variables": {},
+            "statements": {
+                "include macro": {
+                    "pattern": [["include", {"file": "string literal"}]]
+                }
+            }
+        },
+        "properties": {
+            "include macro": {
+                "types": ["include"],
+                "filename": "file",
+                "path wrapper": ["\"", "\""]
+            }
+        }
+    }
+}

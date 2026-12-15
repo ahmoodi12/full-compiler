@@ -12,10 +12,10 @@
     "25": ["break", "break", false],
     "26": ["continue", "continue", false],
     "32": ["identifier", "[a-zA-Z_][a-zA-Z0-9_]*", false],
-    "33": ["int_literal", "[0-9]+", false],
-    "34": ["float_literal", "[0-9]+\\.[0-9]+", false],
-    "35": ["string_literal", "\\\"[^\\\"]*\\\"", false],
-    "36": ["char_literal", "\\'[^\\']\\'", false],
+    "33": ["int literal", "[0-9]+", false],
+    "34": ["float literal", "[0-9]+\\.[0-9]+", false],
+    "35": ["string literal", "\\\"[^\\\"]*\\\"", false],
+    "36": ["char literal", "\\'[^\\']\\'", false],
     "37": ["==", "==", false],
     "38": ["!=", "!=", false],
     "39": ["<=", "<=", false],
@@ -65,6 +65,13 @@
     "83": ["&=", "&=", false],
     "84": ["|=", "\\|=", false],
     "85": ["^=", "\\^=", false],
-    "86": ["string", "\"[^\"]*\"", false]    
+    "86": ["include", "#include", false],
+    "87": ["define", "#define", false],
+    "88": ["undef", "#undef", false],
+    "89": ["ifdef", "#ifdef", false],
+    "90": ["ifndef", "#ifndef", false],
+    "91": ["endif", "#endif", false],
+    "92": ["else", "#else", false],
+    "93": ["elif", "#elif", false]
   }
 }

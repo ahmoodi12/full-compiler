@@ -10,16 +10,17 @@
 class CompilerCxt;
 
 class Parser {
-    using S = JsonValidator<ordered_json>::Schema;
+public:
+    PrattParser pratt_parser;
+
     using T = JsonType;
-    S json_schema{
+    JsonValidator<ordered_json>::Schema json_schema{
         "",
         T::Object,
         {
-            PrattParser::json_schema,
-
+            {"expr definitions", T::Object, pratt_parser.json_schema.fields, true},
             {"grammar", T::Object, {
-                {"(statement rules|variables)", T::Object, {
+                {"(statements|variables)", T::Object, {
                     {".+", T::Object, {
                         {"pattern", T::Array, {
                             {"", T::Object, {
@@ -42,13 +43,12 @@ class Parser {
                                 }, true}
                             }, true}
                         }}
-                    }}
+                    }, true}
                 }}
             }}
         }
     };
 
-public:
     struct Rule;
 
     struct TokenRule : RuleBase {
@@ -110,6 +110,8 @@ public:
 
         std::string statement;
 
+        int64_t start_pos = -1;
+
         StmtMatch() = default;
 
         StmtMatch(const StmtMatch&) = delete;
@@ -119,7 +121,6 @@ public:
         StmtMatch& operator=(StmtMatch&&) noexcept = default;
     };
         
-    PrattParser pratt_parser;
     JsonValidator<ordered_json> json_validator;
 
     Lexer& lexer;
@@ -133,6 +134,8 @@ public:
 
     CompilerCxt& cxt;
 
+    Parser::Rule *find_rule(std::string stmt);
+
     Parser::TokenRule make_token_base(Lexer &lexer, std::string token);
 
     void add_seq_tokens(ordered_json &sequence, Parser::Rule &rule);
@@ -141,11 +144,9 @@ public:
 
     void parse_grammar_rules(ordered_json &grammar, std::vector<Parser::Rule> &rules);
 
-    Parser(
-        CompilerCxt &cxt,
-        std::filesystem::path file,
-        Lexer &lexer,
-        std::vector<PrattParser::Rule> pratt_rules = {});
+    Parser(CompilerCxt &Cxt, Lexer &lex, std::filesystem::path file = "", std::filesystem::path pratt_file = "");
+
+    void load_json(ordered_json data);
 
     void repeat(StmtMatch &result, TokenRule &repeat_token, bool use_separator, TokenRule *stop_token, TokenRule *separator_token);
 
@@ -160,4 +161,6 @@ public:
     ASTNode convert_token(Token *token);
 
     std::vector<ASTNode> run(std::vector<Token> *input);
+
+    std::vector<ASTNode> get_matches(std::vector<Token> *input, std::unordered_set<std::string> *start_tokens);
 };

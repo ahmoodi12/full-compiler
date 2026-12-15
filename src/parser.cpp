@@ -3,6 +3,15 @@
 #include "lexer.hpp"
 #include "utils.hpp"
 
+Parser::Rule* Parser::find_rule(std::string stmt) {
+    for (auto& rule : grammar_rules) {
+        if (rule.statement == stmt) {
+            return &rule;
+        }
+    }
+    return nullptr;
+}
+
 Parser::TokenRule Parser::make_token_base(Lexer& lexer, std::string token) {
     Parser::TokenRule token_base;
     Lexer::Rule* lex_rule = lexer.find_lex_rule(token);
@@ -98,12 +107,13 @@ void Parser::parse_grammar_rules(
 }
 
 Parser::Parser(
-        CompilerCxt& cxt, 
+        CompilerCxt& Cxt, 
+        Lexer& lex,
         std::filesystem::path file,
-        Lexer& lexer,
-        std::vector<PrattParser::Rule> pratt_rules) 
-        : cxt(cxt), pratt_parser(cxt, pratt_rules, pos), json_validator(cxt, json_schema), lexer(lexer) {
+        std::filesystem::path pratt_file) 
+        : cxt(Cxt), pratt_parser(Cxt, pos, lex, pratt_file), json_validator(Cxt, json_schema), lexer(lex) {
     
+    if (file.empty()) return;
     ordered_json data = load_and_validate_json<ordered_json>(cxt, file, json_validator);
     
     auto old = cxt.current_file;
@@ -113,11 +123,28 @@ Parser::Parser(
 
     parse_grammar_rules(utils::json_get<ordered_json>(grammar, "variables", cxt), variable_sub_statements);
 
-    parse_grammar_rules(utils::json_get<ordered_json>(grammar, "statement rules", cxt), grammar_rules);
-    
-    pratt_parser.load_json(data, lexer);
+    parse_grammar_rules(utils::json_get<ordered_json>(grammar, "statements", cxt), grammar_rules);
 
+    if (pratt_file.empty()) {
+        pratt_parser.load_json(data);
+    } else {
+        ordered_json pratt_data = load_and_validate_json<ordered_json>(cxt, pratt_file, pratt_parser.json_validator);
+        pratt_parser.load_json(pratt_data);
+    }
     cxt.current_file = old;
+}
+
+void Parser::load_json(ordered_json data) {
+    
+    ordered_json grammar = data.at("grammar");
+
+    parse_grammar_rules(utils::json_get<ordered_json>(grammar, "variables", cxt), variable_sub_statements);
+
+    parse_grammar_rules(utils::json_get<ordered_json>(grammar, "statements", cxt), grammar_rules);
+    
+    if (data.contains("expr definitions")) {
+        pratt_parser.load_json(data.at("expr definitions"));
+    }
 }
 
 void Parser::repeat(StmtMatch& result, TokenRule& repeat_token, bool use_separator, TokenRule* stop_token, TokenRule* separator_token) {
@@ -404,5 +431,28 @@ std::vector<ASTNode> Parser::run(std::vector<Token>* input) {
     if (pos < tokens->size()) {
         utils::error("this is a place the parser shouldn't have got to, even i don't know what you did.", cxt);
     }
+    return output;
+}
+
+std::vector<ASTNode> Parser::get_matches(std::vector<Token>* input,  std::unordered_set<std::string>* start_tokens) {
+    tokens = input;
+    pratt_parser.tokens = input;
+    pos = 0;
+    
+    std::vector<ASTNode> output;
+
+    while (!eof(this)){
+        if (start_tokens->contains(peek(this).label)) {
+            int64_t start_pos = pos;
+            StmtMatch match = try_all_statements(grammar_rules, false);
+            match.start_pos = start_pos;
+            if (match.valid) {
+                output.push_back(std::move(convert_match(&match)));
+                continue;
+            }
+        }
+        pos += 1;
+    }
+
     return output;
 }

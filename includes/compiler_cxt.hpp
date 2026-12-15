@@ -4,7 +4,7 @@
 
 class CompilerCxt {
 public:
-    std::vector<std::filesystem::path> program_files;
+    std::deque<std::filesystem::path> program_files;
     std::filesystem::path* program_file = nullptr;
     std::filesystem::path config_folder;
     std::vector<std::filesystem::path> config_files;

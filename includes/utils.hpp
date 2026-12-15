@@ -1,10 +1,8 @@
 #pragma once
 
 #include "combined_include.hpp"
-#include "compiler_cxt.hpp"
 #include "error_info.hpp"
-
-class CompilerCxt;
+#include "compiler_cxt.hpp"
 
 namespace utils {
 
