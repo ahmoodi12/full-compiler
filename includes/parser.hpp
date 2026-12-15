@@ -162,5 +162,5 @@ public:
 
     std::vector<ASTNode> run(std::vector<Token> *input);
 
-    std::vector<ASTNode> get_matches(std::vector<Token> *input, std::unordered_set<std::string> *start_tokens);
+    std::vector<StmtMatch> get_matches(std::vector<Token> *input, std::unordered_set<std::string> *start_tokens);
 };

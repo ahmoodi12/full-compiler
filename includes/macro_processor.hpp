@@ -58,4 +58,5 @@ public:
     MacroProcessor(CompilerCxt &Cxt, Lexer &lex, std::filesystem::path file, std::filesystem::path pratt_file);
 
     std::vector<Token> run(std::vector<Token> *input);
+
 };

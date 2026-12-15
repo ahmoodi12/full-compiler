@@ -434,12 +434,12 @@ std::vector<ASTNode> Parser::run(std::vector<Token>* input) {
     return output;
 }
 
-std::vector<ASTNode> Parser::get_matches(std::vector<Token>* input,  std::unordered_set<std::string>* start_tokens) {
+std::vector<Parser::StmtMatch> Parser::get_matches(std::vector<Token>* input,  std::unordered_set<std::string>* start_tokens) {
     tokens = input;
     pratt_parser.tokens = input;
     pos = 0;
     
-    std::vector<ASTNode> output;
+    std::vector<StmtMatch> output;
 
     while (!eof(this)){
         if (start_tokens->contains(peek(this).label)) {
@@ -447,7 +447,7 @@ std::vector<ASTNode> Parser::get_matches(std::vector<Token>* input,  std::unorde
             StmtMatch match = try_all_statements(grammar_rules, false);
             match.start_pos = start_pos;
             if (match.valid) {
-                output.push_back(std::move(convert_match(&match)));
+                output.push_back(std::move(match));
                 continue;
             }
         }

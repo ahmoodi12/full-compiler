@@ -98,7 +98,7 @@ int main(int argc, char **argv)
         lexer.print_output(lex_output);
     }
 
-    marco_processor.run(&lex_output);
+   lex_output = marco_processor.run(&lex_output);
 
     auto parse_output = parser.run(&lex_output);
 

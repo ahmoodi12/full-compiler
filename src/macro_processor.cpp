@@ -56,15 +56,23 @@ MacroProcessor::MacroProcessor(CompilerCxt& Cxt, Lexer& lex, std::filesystem::pa
     cxt.current_file = old;
 }
 
-
+std::unordered_set<std::filesystem::path> include_stack;
 std::vector<Token> MacroProcessor::run(std::vector<Token>* input) {
     tokens = input;
-    std::vector<Token> output = *input;
+    std::vector<Token> output;
 
     auto macros = macro_parser.get_matches(tokens, &start_tokens);
     
+    size_t cursor = 0;
     for (auto& macro : macros) {
-        if (include_macro.statement_rule && macro.token.label == include_macro.statement_rule->statement) {
+        if (macro.start_pos > 0) {
+            output.insert(output.end(),
+            input->begin() + cursor,
+            input->begin() + macro.start_pos);
+        }
+        
+        // include macro processing
+        if (include_macro.statement_rule && macro.statement == include_macro.statement_rule->statement) {
             std::string filename = macro.captures[include_macro.filename_capture]->token.data;
             
             const auto& prefix = include_macro.path_wrapper[0];
@@ -82,8 +90,37 @@ std::vector<Token> MacroProcessor::run(std::vector<Token>* input) {
             if (!std::filesystem::exists(include_path)) {
                 utils::error(ErrorInfo{"the included file '" + include_path.string() + "' does not exist", macro.captures[include_macro.filename_capture]->token.loc}, cxt);
             }
+
+            if (include_stack.contains(include_path)) {
+                utils::error(ErrorInfo{"the included file '" + include_path.string() + "' is already in the included from some other file, this is likely a circular include.", macro.captures[include_macro.filename_capture]->token.loc}, cxt);
+            }
+
+            include_stack.insert(include_path);
+
+            auto old = cxt.current_file;
+            cxt.program_files.push_back(include_path);
+            cxt.current_file = &cxt.program_files.back();
+            
+            std::vector<Token> include_tokens = lexer.run(utils::read_file(include_path, cxt));
+            include_tokens = run(&include_tokens);
+
+            output.insert(
+                output.end(),
+                include_tokens.begin(),
+                include_tokens.end()
+            );
+            
+            cxt.current_file = old;
+            include_stack.erase(include_path);
         }
+
+        cursor = macro.start_pos + macro.size;
     }
     
+    // Copy everything after the last macro.
+    output.insert(output.end(),
+        input->begin() + cursor,
+        input->end());
+
     return output;
 }
