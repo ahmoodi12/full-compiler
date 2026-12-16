@@ -20,9 +20,9 @@ public:
         fields.push_back(S{"properties", T::Object, {
             S{".+", T::Object, {
                 S{"types", T::Array, {
-                    S{"include", T::String}
+                    S{"(include|define)", T::String}
                 }},
-                S{"filename", T::String, {}, true},
+                S{"(filename|name capture|value capture)", T::String, {}, true},
                 S{"path wrapper", T::Array, {
                     S{"", T::String},
                     S{"", T::String}
@@ -41,13 +41,22 @@ public:
         }
     };   
 
-    struct IncludeMacro {
+    struct Macro {
         Parser::Rule* statement_rule = nullptr;
+    };
+
+    struct IncludeMacro : Macro {
         std::string filename_capture;
         std::array<std::string, 2> path_wrapper;
     };
 
+    struct DefineMacro : Macro {
+        std::string name_capture;
+        std::string value_capture;
+    };
+
     IncludeMacro include_macro;
+    DefineMacro define_macro;
 
     JsonValidator<ordered_json> json_validator;
     std::vector<Token>* tokens = nullptr;

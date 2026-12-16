@@ -33,6 +33,8 @@ MacroProcessor::MacroProcessor(CompilerCxt& Cxt, Lexer& lex, std::filesystem::pa
 
     for (auto& [stmt, val] : data.at("macros").at("properties").items()) {
         auto& types = val.at("types");
+
+        // include macro processing
         if (types.is_array() && std::find(types.begin(), types.end(), "include") != types.end()) {
             include_macro.statement_rule = macro_parser.find_rule(stmt);
             if (!include_macro.statement_rule) {
@@ -50,6 +52,22 @@ MacroProcessor::MacroProcessor(CompilerCxt& Cxt, Lexer& lex, std::filesystem::pa
                     include_macro.path_wrapper[1] = wrapper[1].get<std::string>();
                 }
             }
+        }
+    
+        // define macro processing
+        if (types.is_array() && std::find(types.begin(), types.end(), "define") != types.end()) {
+            define_macro.statement_rule = macro_parser.find_rule(stmt);
+            if (!define_macro.statement_rule) {
+                utils::error("unknown macro statement rule: " + stmt, cxt);
+            }
+            if (!val.contains("name capture")) {
+                utils::error("the macro statement rule '" + stmt + "' must have a 'name capture' property.", cxt);
+            }
+            if (!val.contains("value capture")) {
+                utils::error("the macro statement rule '" + stmt + "' must have a 'value capture' property.", cxt);
+            }
+            define_macro.name_capture = val.at("name capture").get<std::string>();
+            define_macro.value_capture = val.at("value capture").get<std::string>();
         }
     }
 
@@ -114,6 +132,8 @@ std::vector<Token> MacroProcessor::run(std::vector<Token>* input) {
             include_stack.erase(include_path);
         }
 
+        // define macro processing
+        if (define_macro.statement_rule && macro.statement == define_macro.statement_rule->statement) {}
         cursor = macro.start_pos + macro.size;
     }
     

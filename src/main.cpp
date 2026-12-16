@@ -1,13 +1,3 @@
-/*
-# windows
-cd builds/windows
-ninja 
-
-# linux
-cd builds/linux
-ninja 
-*/
-
 #include "cxxopts.hpp"
 #include "lexer.hpp"
 #include "combined_include.hpp"
@@ -28,7 +18,6 @@ std::string config_files[] = {
     "expr_parse_config.json"
 };
 
-// exit on 0
 void parse_args(CompilerCxt& cxt, int argc, char **argv) {
     argparse::Options argparser("main", "compiler");
 
@@ -98,7 +87,7 @@ int main(int argc, char **argv)
         lexer.print_output(lex_output);
     }
 
-   lex_output = marco_processor.run(&lex_output);
+    lex_output = marco_processor.run(&lex_output);
 
     auto parse_output = parser.run(&lex_output);
 
