@@ -4,6 +4,8 @@
 #include "utils.hpp"
 #include "grammar_loader.hpp"
 
+Parser::~Parser() = default;
+
 Parser::Parser(
         CompilerCxt& Cxt, 
         Lexer& lex,

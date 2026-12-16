@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <deque>
+#include <vector>
 
 class CompilerCxt {
 public:

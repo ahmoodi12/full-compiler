@@ -104,16 +104,10 @@ public:
 
     Parser::Rule *find_rule(std::string stmt);
 
-    Parser::TokenRule make_token_base(Lexer &lexer, std::string token);
-
-    void add_seq_tokens(ordered_json &sequence, Parser::Rule &rule);
-
-    void parse_grammar_rule(ordered_json &pattern, const std::string &statement_str, std::vector<Parser::Rule> &rules, int seq_i);
-
-    void parse_grammar_rules(ordered_json &grammar, std::vector<Parser::Rule> &rules);
-
     Parser(CompilerCxt &Cxt, Lexer &lex, std::filesystem::path file = "", std::filesystem::path pratt_file = "");
 
+    ~Parser();
+    
     void load_json(ordered_json data);
 
     void repeat(StmtMatch &result, TokenRule &repeat_token, bool use_separator, TokenRule *stop_token, TokenRule *separator_token);
