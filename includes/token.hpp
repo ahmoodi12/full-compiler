@@ -1,11 +1,13 @@
 #pragma once
 
-#include "combined_include.hpp"
 #include "utils.hpp"
 #include "error_info.hpp"
 
+#include <cstdint>
+#include <string>
+
 struct Token {
-    int32_t id = -1;
+    std::int32_t id = -1;
     std::string label;
     std::string data;
     ErrorLocation loc;

@@ -1,6 +1,8 @@
 #pragma once
 
-#include "combined_include.hpp"
+#include <filesystem>
+#include <string>
+#include <vector>
 
 struct ErrorLocation {
     std::filesystem::path* file;

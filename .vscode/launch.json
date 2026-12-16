@@ -7,7 +7,7 @@
       "request": "launch",
       "program": "${workspaceFolder}/build/main/compiler_main",
       "args": [
-        "${workspaceFolder}/tests/macro proc/includes.c",
+        "${workspaceFolder}/tests/invalid/circ_include_1.c",
         "${workspaceFolder}/config/C/",
         "-t",
         "-w"

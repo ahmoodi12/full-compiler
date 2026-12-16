@@ -6,48 +6,16 @@
 #include "json_validator.hpp"
 #include "lexer.hpp"
 #include "error_info.hpp"
+#include "compiler_cxt.hpp"
 
-class CompilerCxt;
+#include <unordered_set>
+#include <memory>
+
+class GrammarLoader;
 
 class Parser {
 public:
     PrattParser pratt_parser;
-
-    using T = JsonType;
-    JsonValidator<ordered_json>::Schema json_schema{
-        "",
-        T::Object,
-        {
-            {"expr definitions", T::Object, pratt_parser.json_schema.fields, true},
-            {"grammar", T::Object, {
-                {"(statements|variables)", T::Object, {
-                    {".+", T::Object, {
-                        {"pattern", T::Array, {
-                            {"", T::Object, {
-                                {"optional", T::Array, {
-                                    // token OR capture name: token
-                                    {".+", T::String, {}, true},
-                                    {".+", T::Object, {
-                                        {".+", T::String, {}, true},
-                                    }, true}
-                                }, true},
-
-                                {"(repeat|separator)", T::String, {}, true}
-                            }},
-                            
-                            {"", T::Array, {
-                                // token OR capture name: token
-                                {".+", T::String, {}, true},
-                                {".+", T::Object, {
-                                    {".+", T::String, {}, true},
-                                }, true}
-                            }, true}
-                        }}
-                    }, true}
-                }}
-            }}
-        }
-    };
 
     struct Rule;
 
@@ -121,8 +89,8 @@ public:
         StmtMatch& operator=(StmtMatch&&) noexcept = default;
     };
         
-    JsonValidator<ordered_json> json_validator;
-
+    std::unique_ptr<GrammarLoader> grammar_loader;
+    
     Lexer& lexer;
 
     std::vector<Rule> grammar_rules;

@@ -1,9 +1,13 @@
 #include "json_validator.hpp"
 #include "compiler_cxt.hpp"
 #include "utils.hpp"
+#include "json.hpp"
 
 #include <filesystem>
 #include <regex>
+#include <unordered_map>
+#include <unordered_set>
+#include <iostream>
 
 template <typename Json>
 Json keep_only_path(
@@ -376,5 +380,5 @@ type_error:
     return false;
 }
 
-template class JsonValidator<nlohmann::json>;
-template class JsonValidator<nlohmann::ordered_json>;
+template class JsonValidator<json>;
+template class JsonValidator<ordered_json>;

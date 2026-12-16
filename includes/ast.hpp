@@ -2,11 +2,12 @@
 
 #include "token.hpp"
 #include "utils.hpp"
+#include "ansi_colors.hpp"
+
 #include <iostream>
 #include <memory>
 #include <unordered_map>
 #include <vector>
-#include "ansi_colors.hpp"
 #include <algorithm>
 
 struct ASTNode {

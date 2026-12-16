@@ -7,6 +7,8 @@
 #include "ansi_colors.hpp"
 #include "error_info.hpp"
 
+#include <iostream>
+
 Lexer::Lexer(
     CompilerCxt& cxt,
     std::filesystem::path file,

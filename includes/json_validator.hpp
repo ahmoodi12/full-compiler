@@ -1,6 +1,5 @@
 #pragma once
 
-#include "combined_include.hpp"
 #include "utils.hpp"
 #include "compiler_cxt.hpp"
 
@@ -72,9 +71,9 @@ public:
     };
     
     CompilerCxt& cxt;
-    const Schema schema;
+    Schema& schema;
 
-    JsonValidator(CompilerCxt& cxt, const Schema schema)
+    JsonValidator(CompilerCxt& cxt, Schema& schema)
         : schema(schema), cxt(cxt) {}
 
     bool validate(const Json &j);

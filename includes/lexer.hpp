@@ -3,7 +3,6 @@
 #include "json.hpp"
 #include "json_validator.hpp"
 #include "rule_base.hpp"
-#include "combined_include.hpp"
 #include "token.hpp"
 
 #include <regex>
@@ -16,7 +15,7 @@ class Lexer {
 public:
     using S = JsonValidator<json>::Schema;
     using T = JsonType;
-    const S json_schema {
+    S json_schema {
         "",
         T::Object,
         {

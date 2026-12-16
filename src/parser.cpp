@@ -2,6 +2,27 @@
 #include "json_validator.hpp"
 #include "lexer.hpp"
 #include "utils.hpp"
+#include "grammar_loader.hpp"
+
+Parser::Parser(
+        CompilerCxt& Cxt, 
+        Lexer& lex,
+        std::filesystem::path file,
+        std::filesystem::path pratt_file) 
+        : cxt(Cxt), pratt_parser(Cxt, pos, lex, pratt_file), lexer(lex) {
+    grammar_loader = std::make_unique<GrammarLoader>(
+        cxt,
+        *this
+    );
+
+    if (file.empty()) return;
+  
+    grammar_loader->load_file(file);
+}
+
+void Parser::load_json(ordered_json data) {
+    grammar_loader->load_json(data);
+}
 
 Parser::Rule* Parser::find_rule(std::string stmt) {
     for (auto& rule : grammar_rules) {
@@ -10,141 +31,6 @@ Parser::Rule* Parser::find_rule(std::string stmt) {
         }
     }
     return nullptr;
-}
-
-Parser::TokenRule Parser::make_token_base(Lexer& lexer, std::string token) {
-    Parser::TokenRule token_base;
-    Lexer::Rule* lex_rule = lexer.find_lex_rule(token);
-    if (lex_rule) {
-        token_base.id = lex_rule->id;
-        token_base.label = lex_rule->label;
-    } else {
-        token_base.label = token;
-    }
-    token_base.is_variable_statement(this);
-    return token_base;
-}
-
-void Parser::add_seq_tokens(ordered_json& sequence, Parser::Rule& rule) {
-    for (auto& token : sequence) {
-        if (token.is_object()) {
-            for (auto& [capture_label, capture_token] : token.items()) {
-                TokenRule token_rule = make_token_base(lexer, capture_token);
-                token_rule.capture_name = capture_label;
-                
-                rule.pattern.push_back(std::move(token_rule));
-            }
-        } else {
-            rule.pattern.push_back(std::move(make_token_base(lexer, token)));
-        }
-    }
-}
-
-void Parser::parse_grammar_rule(
-    ordered_json& pattern,
-    const std::string& statement_str,
-    std::vector<Parser::Rule>& rules, 
-    int seq_i = 0) {
-    int rule_i = rules.size() - 1;
-        
-    for (; seq_i < pattern.size(); seq_i++) {
-        ordered_json& sequence = pattern[seq_i];
-        Rule& rule = rules[rule_i];
-
-        if (sequence.is_array()) {
-            add_seq_tokens(sequence, rule);
-        } else if (sequence.contains("repeat")) {
-            TokenRule token_rule = make_token_base(lexer, sequence.at("repeat"));
-            token_rule.repeat = 1;
-            if (sequence.contains("separator")) {
-                token_rule.separator = std::make_unique<TokenRule>(make_token_base(lexer, sequence.at("separator")));
-            }
-
-            rule.pattern.push_back(std::move(token_rule));
-
-        } else {
-            Rule optional_path;
-
-            optional_path.statement = statement_str;
-
-            for (auto& token : rule.pattern) {
-                optional_path.pattern.emplace_back(token.copy());
-            }
-            
-            add_seq_tokens(pattern[seq_i].at("optional"), optional_path);
-            
-            optional_path.parent_i = rule_i;
-            
-            rules.push_back(std::move(optional_path));
-
-            parse_grammar_rule(pattern, statement_str, rules, seq_i + 1);
-        }
-    }
-}
-
-
-void Parser::parse_grammar_rules(
-    ordered_json& grammar,
-    std::vector<Parser::Rule>& rules) {
-
-    for (auto& [statement_str, value] : grammar.items()) {
-        Rule rule{statement_str};
-        
-        auto& pattern = value.at("pattern");
-        if (pattern.empty()) {
-            utils::error("the statement rule '" + rule.statement + "' can't have a empty pattern.", cxt);
-        }
-
-        if (pattern[0].is_object()) {
-            utils::error("the statement rule '" + rule.statement + " patterns first token can't be optional (assumed to be the keyword).", cxt);
-        }
-
-        rules.push_back(std::move(rule));
-
-        parse_grammar_rule(pattern, statement_str, rules);
-
-    }
-}
-
-Parser::Parser(
-        CompilerCxt& Cxt, 
-        Lexer& lex,
-        std::filesystem::path file,
-        std::filesystem::path pratt_file) 
-        : cxt(Cxt), pratt_parser(Cxt, pos, lex, pratt_file), json_validator(Cxt, json_schema), lexer(lex) {
-    
-    if (file.empty()) return;
-    ordered_json data = load_and_validate_json<ordered_json>(cxt, file, json_validator);
-    
-    auto old = cxt.current_file;
-    cxt.current_file = &file;
-
-    ordered_json grammar = data.at("grammar");
-
-    parse_grammar_rules(utils::json_get<ordered_json>(grammar, "variables", cxt), variable_sub_statements);
-
-    parse_grammar_rules(utils::json_get<ordered_json>(grammar, "statements", cxt), grammar_rules);
-
-    if (pratt_file.empty()) {
-        pratt_parser.load_json(data);
-    } else {
-        ordered_json pratt_data = load_and_validate_json<ordered_json>(cxt, pratt_file, pratt_parser.json_validator);
-        pratt_parser.load_json(pratt_data);
-    }
-    cxt.current_file = old;
-}
-
-void Parser::load_json(ordered_json data) {
-    
-    ordered_json grammar = data.at("grammar");
-
-    parse_grammar_rules(utils::json_get<ordered_json>(grammar, "variables", cxt), variable_sub_statements);
-
-    parse_grammar_rules(utils::json_get<ordered_json>(grammar, "statements", cxt), grammar_rules);
-    
-    if (data.contains("expr definitions")) {
-        pratt_parser.load_json(data.at("expr definitions"));
-    }
 }
 
 void Parser::repeat(StmtMatch& result, TokenRule& repeat_token, bool use_separator, TokenRule* stop_token, TokenRule* separator_token) {

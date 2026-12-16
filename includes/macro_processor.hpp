@@ -1,9 +1,12 @@
-#include "combined_include.hpp"
 #include "pratt_parser.hpp"
 #include "parser.hpp"
 #include "compiler_cxt.hpp"
 #include "lexer.hpp"
 #include "json_validator.hpp"
+#include "json.hpp"
+#include "grammar_loader.hpp"
+
+#include <unordered_set>
 
 class  MacroProcessor {
 public:
@@ -16,7 +19,7 @@ public:
     using T = JsonType;
     using S = JsonValidator<ordered_json>::Schema;
     std::vector<S> macro_fields = [this]() {
-        std::vector<S> fields = macro_parser.json_schema.fields;
+        std::vector<S> fields = macro_parser.grammar_loader->json_schema.fields;
         fields.push_back(S{"properties", T::Object, {
             S{".+", T::Object, {
                 S{"types", T::Array, {

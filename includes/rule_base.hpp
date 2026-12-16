@@ -1,8 +1,9 @@
 #pragma once
 
-#include "combined_include.hpp"
+#include <string>
+#include <cstdint>
 
 struct RuleBase {
-    int32_t id = -1;
+    std::int32_t id = -1;
     std::string label;
 };
