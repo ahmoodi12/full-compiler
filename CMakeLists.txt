@@ -19,7 +19,9 @@ src/lexer.cpp
 src/parser.cpp 
 src/pratt_parser.cpp 
 src/macro_processor.cpp 
-src/grammar_loader.cpp
+src/grammar_loader.cpp 
+src/semantic_analyzer.cpp 
+src/symbols_table.cpp
 )
 
 target_include_directories(compiler_tests PRIVATE includes/) 
