@@ -20,7 +20,7 @@
       
       "assignment": { "pattern": [[{"lhs": "identifier"}, "=", {"rhs": "__expr__"}, ";"]] },
       
-      "decl_stmt": { "pattern": [[{"type": "identifier", "var_name": "identifier"}], { "optional": ["=", {"value": "__expr__"}] }, [";"]] },
+      "declaration stmt": { "pattern": [[{"type": "identifier", "var name": "identifier"}], { "optional": ["=", {"value": "__expr__"}] }, [";"]] },
       
       "func_stmt": { "pattern": [[{"type": "identifier", "func_name": "identifier"}, "("], {"repeat": "#func_arg", "separator": ","}, [")", "#block"]] },
       

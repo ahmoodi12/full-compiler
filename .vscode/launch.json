@@ -7,7 +7,7 @@
       "request": "launch",
       "program": "${workspaceFolder}/build/main/compiler_main",
       "args": [
-        "${workspaceFolder}/tests/invalid/circ_include_1.c",
+        "${workspaceFolder}/tests/grammar/01_declarations.c",
         "${workspaceFolder}/config/C/",
         "-t",
         "-w"

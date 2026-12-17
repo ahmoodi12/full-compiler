@@ -16,6 +16,7 @@ public:
     Lexer& lexer;
     int64_t pos = 0;
 
+    // think about making the captures and types predefined in the stmts
     using T = JsonType;
     using S = JsonValidator<ordered_json>::Schema;
     std::vector<S> macro_fields = [this]() {

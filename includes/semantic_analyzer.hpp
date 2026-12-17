@@ -1,7 +1,38 @@
 #pragma once
 
 #include "symbols_table.hpp"
+#include "semantic_config_loader.hpp"
+#include "compiler_cxt.hpp"
+#include "ast.hpp"
+#include "parser.hpp"
+
+#include <filesystem>
+#include <unordered_map>
+#include <vector>
 
 class SemanticAnalyzer {
+public:
     SymbolsTable symbols_table;
+    SemanticConfigLoader config_loader;
+
+    CompilerCxt& cxt;
+    Parser& parser;
+    std::filesystem::path& parser_config;
+
+    std::unordered_map<std::string, std::vector<std::string>> stmt_captures = {
+        {"declaration stmt", {"type", "var name"}},
+        {"if stmt", {"cond"}},
+        {"while stmt", {"cond"}}
+    };
+
+    void run(std::vector<ASTNode>& input);
+
+    void check_capture(std::unordered_set<std::string> &captures, std::string &capture, std::string &stmt);
+    void check_capture(std::unordered_set<std::string> &captures, std::string &&capture, std::string &stmt);
+
+    void validate_parser_grammar();
+
+    void analyze_node(ASTNode& node);
+
+    SemanticAnalyzer(std::filesystem::path Parser_config, Parser &parser, CompilerCxt &Cxt);
 };

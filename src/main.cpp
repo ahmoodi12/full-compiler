@@ -4,6 +4,7 @@
 #include "utils.hpp"
 #include "parser.hpp"
 #include "macro_processor.hpp"
+#include "semantic_analyzer.hpp"
 
 
 namespace argparse = cxxopts;
@@ -14,7 +15,8 @@ std::string config_files[] = {
     "lex_config.json",
     "parse_config.json",
     "macro_process_config.json",
-    "expr_parse_config.json"
+    "expr_parse_config.json",
+    "semantic_config.json"
 };
 
 void parse_args(CompilerCxt& cxt, int argc, char **argv) {
@@ -79,6 +81,7 @@ int main(int argc, char **argv)
     Lexer lexer(cxt, cxt.config_folder / "lex_config.json");
     MacroProcessor marco_processor(cxt, lexer, cxt.config_folder / "macro_process_config.json", cxt.config_folder / "expr_parse_config.json");
     Parser parser(cxt, lexer, cxt.config_folder / "parse_config.json", cxt.config_folder / "expr_parse_config.json");
+    SemanticAnalyzer semantic_analyzer(cxt.config_folder / "parse_config.json", parser, cxt);
 
     std::vector<Token> lex_output = lexer.run(utils::read_file(cxt.program_files.front(), cxt));
 
@@ -88,11 +91,17 @@ int main(int argc, char **argv)
 
     lex_output = marco_processor.run(&lex_output);
 
+    if (cxt.debug_mode) {
+        lexer.print_output(lex_output);
+    }
+
     auto parse_output = parser.run(&lex_output);
 
     if (cxt.debug_mode) {
         ASTPrinter().print(&parse_output);
     }
+
+    semantic_analyzer.run(parse_output);
 
     return 0;
 }
