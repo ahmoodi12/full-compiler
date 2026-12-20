@@ -13,6 +13,8 @@
 struct ASTNode {
     Token token;
 
+    int expr_kind = 0;  // for exprs mainly
+
     std::unordered_map<std::string, std::unique_ptr<ASTNode>> captures;
     std::vector<std::unique_ptr<ASTNode>> children;
 

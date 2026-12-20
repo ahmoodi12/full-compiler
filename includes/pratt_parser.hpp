@@ -92,9 +92,9 @@ public:
 
     static bool valid_expr(PrattParser::ExprResult& expr);
 
-private:
     static bool has(uint32_t mask, TypeMask t);
 
+private:
     std::pair<PrattParser::Rule*, ErrorInfo> find_rule(const Token & t);
 
 };

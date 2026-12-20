@@ -1,4 +1,4 @@
-int main(int a, int b, int c) {
+int main() {
     int x = 0;
     if (x < 10) {
         x = x + 1;

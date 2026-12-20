@@ -81,7 +81,7 @@ int main(int argc, char **argv)
     Lexer lexer(cxt, cxt.config_folder / "lex_config.json");
     MacroProcessor marco_processor(cxt, lexer, cxt.config_folder / "macro_process_config.json", cxt.config_folder / "expr_parse_config.json");
     Parser parser(cxt, lexer, cxt.config_folder / "parse_config.json", cxt.config_folder / "expr_parse_config.json");
-    SemanticAnalyzer semantic_analyzer(cxt.config_folder / "parse_config.json", parser, cxt);
+    SemanticAnalyzer semantic_analyzer(cxt.config_folder / "semantic_config.json", cxt.config_folder / "parse_config.json", parser, cxt);
 
     std::vector<Token> lex_output = lexer.run(utils::read_file(cxt.program_files.front(), cxt));
 

@@ -9,11 +9,21 @@ public:
     CompilerCxt& cxt;
 
     using T = JsonType;
-    JsonValidator<ordered_json>::Schema json_schema{
+    JsonValidator<json>::Schema json_schema{
         "", T::Object, {
-            {"symbols", }
+            {"type tokens", T::Object, {
+                    //expand later
+                    {"(integer|float|variable|string)", T::String}
+                }
+            },
+            {"local variables can overshadow globals", T::Bool}
         }
     };
 
+    JsonValidator<json> json_validator;
+
     SemanticConfigLoader(CompilerCxt& Cxt);
+
+    void load(SemanticAnalyzer *analyzer, std::filesystem::path file);
+
 };

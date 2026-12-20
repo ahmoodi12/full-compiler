@@ -1,3 +1,9 @@
 {
-
+    "type tokens": {
+        "variable": "identifier",
+        "integer": "int literal",
+        "float": "float literal",
+        "string": "string literal"
+    },
+    "local variables can overshadow globals": true
 }
