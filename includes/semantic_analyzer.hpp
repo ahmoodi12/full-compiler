@@ -9,9 +9,16 @@
 #include <filesystem>
 #include <unordered_map>
 #include <vector>
+#include <string>
 
 class SemanticAnalyzer {
 public:
+    struct Type {
+        std::string type;
+        std::string token;
+        std::string type_name;   // stores the type the same way it is represented in the language for example string in cpp is string but in python is str, if this was compiling python then str would be stored here.
+    };
+
     SymbolsTable symbols_table;
     SemanticConfigLoader config_loader;
 
@@ -19,7 +26,7 @@ public:
     Parser& parser;
     std::filesystem::path& parser_config;
 
-    std::unordered_map<std::string, std::string> type_translations;
+    std::unordered_map<std::string, Type> type_descriptions;
 
     bool permit_global_overshadowing = true;
 

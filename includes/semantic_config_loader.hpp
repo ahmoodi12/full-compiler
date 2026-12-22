@@ -13,7 +13,11 @@ public:
         "", T::Object, {
             {"type tokens", T::Object, {
                     //expand later
-                    {"(integer|float|variable|string)", T::String}
+                    {"(variable)", T::String},
+                    {"(integer|float|string)", T::Object, {
+                        {"token", T::String},
+                        {"type name", T::String}
+                    }}
                 }
             },
             {"local variables can overshadow globals", T::Bool}

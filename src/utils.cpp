@@ -151,4 +151,22 @@ std::string visualize_whitespaces(const std::string& s) {
     return out;
 }
 
+std::optional<double> parse_double(std::string_view sv) noexcept {
+    double value = 0.0;
+    auto [ptr, ec] = std::from_chars(sv.data(), sv.data() + sv.size(), value);
+
+    if (ec == std::errc() && ptr == sv.data() + sv.size()) {
+        return value;
+    }
+    return std::nullopt;
+}
+std::optional<int64_t> parse_int64(std::string_view sv, int base = 10) noexcept {
+    int64_t value = 0;
+    auto [ptr, ec] = std::from_chars(sv.data(), sv.data() + sv.size(), value, base);
+
+    if (ec == std::errc() && ptr == sv.data() + sv.size()) {
+        return value;
+    }
+    return std::nullopt;
+}
 }

@@ -124,15 +124,17 @@ namespace SemanticAst {
             : Expression(Kind::UnaryExpression, source) {}
     };
 
-    struct IdentifierExpression : Expression {
+    struct VariableExpression : Expression {
         SymbolsTable::Symbol* symbol = nullptr;
 
-        IdentifierExpression(const ASTNode* source)
+        VariableExpression(const ASTNode* source)
             : Expression(Kind::Identifier, source) {}
     };
 
     struct LiteralExpression : Expression {
         Token value;
+        std::optional<double> float_conversion = std::nullopt;
+        std::optional<std::int64_t> int_conversion = std::nullopt;
 
         LiteralExpression(const ASTNode* source)
             : Expression(Kind::Literal, source) {}

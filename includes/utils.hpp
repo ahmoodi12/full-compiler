@@ -28,6 +28,10 @@ std::string read_file(const std::filesystem::path& path, CompilerCxt& cxt);
 
 std::string visualize_whitespaces(const std::string& s);
 
+std::optional<double> parse_double(std::string_view sv) noexcept;
+
+std::optional<int64_t> parse_int64(std::string_view sv, int base) noexcept;
+
 template <typename Json>
 Json& json_get(Json& parent, const char* item, CompilerCxt& cxt) {
     if (!parent.contains(item)) {

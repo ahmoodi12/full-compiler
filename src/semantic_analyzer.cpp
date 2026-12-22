@@ -143,6 +143,7 @@ SemanticAnalyzer::analyze_expr(const ASTNode& node){
         expr.resolved_type = expr.lhs->resolved_type;
         return std::make_unique<SemanticAst::BinaryExpression>(expr);
     }
+
     if (PrattParser::has(node.expr_kind, PrattParser::Prefix)) {
         SemanticAst::UnaryExpression expr{&node};
 
@@ -151,6 +152,7 @@ SemanticAnalyzer::analyze_expr(const ASTNode& node){
         expr.op = node.token;
         return std::make_unique<SemanticAst::UnaryExpression>(expr);
     }
+
     if (PrattParser::has(node.expr_kind, PrattParser::Postfix)) {
         SemanticAst::UnaryExpression expr{&node};
 
@@ -159,15 +161,43 @@ SemanticAnalyzer::analyze_expr(const ASTNode& node){
         expr.op = node.token;
         return std::make_unique<SemanticAst::UnaryExpression>(expr);
     }
+
     if (PrattParser::has(node.expr_kind, PrattParser::Value)) {
-        if (!type_translations.contains(node.token.label)) {
+        if (!type_descriptions.contains(node.token.label)) {
             utils::error({"unknown type", node.token.loc, {ErrorInfo{"it is not defined as a valid type in the semantic config json"}}}, cxt);
         }
-        if (type_translations[node.token.label] == "variable") {
+
+        if (type_descriptions[node.token.label].type == "variable") {
+            SemanticAst::VariableExpression value{&node};
+
             SymbolsTable::Symbol* symbol = symbols_table.find_symbol(node.token.data);
             if (!symbol) {
                 utils::error(ErrorInfo{"undeclared symbol '" + node.token.data + "'.", node.token.loc}, cxt);
             }
+
+            value.symbol = symbol;
+            value.resolved_type = symbol->type;
+            return std::make_unique<SemanticAst::VariableExpression>(value);
+        } 
+
+        SemanticAst::LiteralExpression value{&node};
+        if (type_descriptions[node.token.label].type == "float") {
+            std::optional<double> val = utils::parse_double(node.token.data);
+            if (!val.has_value()) {
+                utils::error(ErrorInfo{"failed to parse floating point number '" + node.token.data  + "'.",  node.token.loc}, cxt);
+            }
+            value.float_conversion = val;
+            value.resolved_type = type_descriptions[node.token.label].type_name;
+            return std::make_unique<SemanticAst::LiteralExpression>(value);
+        }
+        if (type_descriptions[node.token.label].type == "int") {
+            std::optional<int64_t> val = utils::parse_int64(node.token.data, 10);
+            if (!val.has_value()) {
+                utils::error(ErrorInfo{"failed to parse integer '" + node.token.data  + "'.",  node.token.loc}, cxt);
+            }
+            value.int_conversion = val;
+            value.resolved_type = type_descriptions[node.token.label].type_name;
+            return std::make_unique<SemanticAst::LiteralExpression>(value);
         }
     }
     return nullptr; // Replace with an appropriate compiler error.

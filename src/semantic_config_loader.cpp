@@ -14,9 +14,13 @@ void SemanticConfigLoader::load(
     std::filesystem::path file) {
 
     json data = load_and_validate_json(cxt, file, json_validator);
-
-    for (auto& [type, token] : data.at("type tokens").items()) {
-        analyzer->type_translations[token] = type;
+    
+    for (auto& [type, values] : data.at("type descriptions").items()) {
+        if (type == "variable") analyzer->type_descriptions[values] = {.token = values};
+        else {
+            SemanticAnalyzer::Type type_obj{type, values.at("token"), values.at("type name")};
+            analyzer->type_descriptions[values.at("token")] = type_obj;
+        }
     }
 
     analyzer->permit_global_overshadowing = data.at("local variables can overshadow globals");
