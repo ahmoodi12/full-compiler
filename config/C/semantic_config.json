@@ -12,7 +12,8 @@
         },
         "string": {
             "token": "string literal",
-            "type name": "string"}
+            "type name": "string"
+        }
     },
     "local variables can overshadow globals": true
 }

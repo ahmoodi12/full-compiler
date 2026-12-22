@@ -16,7 +16,7 @@ void SemanticConfigLoader::load(
     json data = load_and_validate_json(cxt, file, json_validator);
     
     for (auto& [type, values] : data.at("type descriptions").items()) {
-        if (type == "variable") analyzer->type_descriptions[values] = {.token = values};
+        if (type == "variable") analyzer->type_descriptions[values] = {.token_label = values};
         else {
             SemanticAnalyzer::Type type_obj{type, values.at("token"), values.at("type name")};
             analyzer->type_descriptions[values.at("token")] = type_obj;
