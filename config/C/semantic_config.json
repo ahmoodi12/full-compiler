@@ -8,7 +8,7 @@
         },
         "float": {
             "token": "float literal",
-            "type names": "float"
+            "type name": "float"
         },
         "string": {
             "token": "string literal",

@@ -310,14 +310,14 @@ PrattParser::ExprResult PrattParser::parse_atom() {
         ASTNode node;
         node.token = op;
 
-        if (has(rule->type_mask, Postfix)){
-            node.expr_kind |= Postfix;
-            add_child(left, node);
-            continue;
-        }
         add_child(node, left);
 
         left = std::move(node);
+
+        if (has(rule->type_mask, Postfix)){
+            left.expr_kind |= Postfix;
+            continue;
+        }
 
         left.expr_kind = Infix;
         

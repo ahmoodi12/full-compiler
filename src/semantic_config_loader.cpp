@@ -16,12 +16,15 @@ void SemanticConfigLoader::load(
     json data = load_and_validate_json(cxt, file, json_validator);
     
     for (auto& [type, values] : data.at("type descriptions").items()) {
-        if (type == "variable") analyzer->type_descriptions[values] = {.token_label = values};
+        if (type == "variable") {
+            analyzer->type_descriptions[values] = {.token_label = values};
+            analyzer->type_descriptions[values].compiler_type = "variable";
+        }
         else {
             SemanticAnalyzer::Type type_obj{type, values.at("token"), values.at("type name")};
             analyzer->type_descriptions[values.at("token")] = type_obj;
         }
     }
 
-    analyzer->permit_global_overshadowing = data.at("local variables can overshadow globals");
+    analyzer->symbols_table.permit_global_overshadowing = data.at("local variables can overshadow globals");
 }

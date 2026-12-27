@@ -101,7 +101,7 @@ int main(int argc, char **argv)
         ASTPrinter().print(&parse_output);
     }
 
-    semantic_analyzer.run(parse_output);
+    auto semantic_output = semantic_analyzer.run(parse_output);
 
     return 0;
 }

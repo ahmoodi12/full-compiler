@@ -10,19 +10,19 @@
     },
 
     "statements": {
-      "if_stmt": { "pattern": [["if", "(", {"cond": "__expr__"}, ")", "#block"], { "optional": ["else", {"else stmt": "#block"}] }] },
+      "if stmt": { "pattern": [["if", "(", {"condition": "__expr__"}, ")", "#block"], { "optional": ["else", {"else stmt": "#block"}] }] },
       
-      "while_stmt": { "pattern": [["while", "(", {"cond": "__expr__"}, ")", "#block"]] },
+      "while stmt": { "pattern": [["while", "(", {"condition": "__expr__"}, ")", "#block"]] },
 
       "scope": {"pattern": [["#block"]]},
       
       "return_stmt": { "pattern": [["return"], { "optional": ["__expr__"] }, [";"]] },
       
-      "assignment": { "pattern": [[{"lhs": "identifier"}, "=", {"rhs": "__expr__"}, ";"]] },
+      "assignment stmt": { "pattern": [[{"assigned var": "identifier"}], ["="], [{"value": "__expr__"}, ";"]] },
       
       "declaration stmt": { "pattern": [[{"type": "identifier", "var name": "identifier"}], { "optional": ["=", {"value": "__expr__"}] }, [";"]] },
       
-      "func_stmt": { "pattern": [[{"type": "identifier", "func_name": "identifier"}, "("], {"repeat": "#func_arg", "separator": ","}, [")", "#block"]] },
+      "function stmt": { "pattern": [[{"return type": "identifier", "func name": "identifier"}, "("], {"repeat": "#func_arg", "separator": ","}, [")", "#block"]] },
       
       "expression": { "pattern": [["__expr__", ";"]] }
     } 

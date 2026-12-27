@@ -3,6 +3,7 @@
 #include "json_validator.hpp"
 #include "json.hpp"
 #include "compiler_cxt.hpp"
+#include "semantic_analyzer.hpp"
 
 class SemanticConfigLoader {
 public:
@@ -11,7 +12,7 @@ public:
     using T = JsonType;
     JsonValidator<json>::Schema json_schema{
         "", T::Object, {
-            {"type tokens", T::Object, {
+            {"type descriptions", T::Object, {
                     //expand later
                     {"(variable)", T::String},
                     {"(integer|float|string)", T::Object, {

@@ -25,16 +25,18 @@ public:
     };
 
     std::vector<std::unique_ptr<Symbol>> all_symbols;   // 
-    std::vector<std::vector<Symbol&>> scope_stack = {{}};   // each inner vector is its own scope
+    std::vector<std::vector<Symbol*>> scope_stack = {{}};   // each inner vector is its own scope
+
+    bool permit_global_overshadowing = 1;
 
     Symbol& add_symbol(Symbol &symbol);
 
-    SymbolsTable::Symbol *find_symbol(std::string name, std::string type, Kind kind, bool local_priority = 1);
+    SymbolsTable::Symbol *find_symbol(std::string name, std::string type, Kind kind);
 
-    Symbol* find_symbol(std::string name, bool local_priority = 1);
+    Symbol* find_symbol(std::string name);
 
-    std::vector<Symbol&>& create_scope(Symbol symbol);
-    std::vector<Symbol&>& create_scope();
+    std::vector<Symbol*>& create_scope(Symbol symbol);
+    std::vector<Symbol*>& create_scope();
 
     void pop_scope();
 };

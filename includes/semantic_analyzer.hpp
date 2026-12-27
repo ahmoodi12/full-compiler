@@ -2,7 +2,6 @@
 
 #include "symbols_table.hpp"
 #include "semantic_ast.hpp"
-#include "semantic_config_loader.hpp"
 #include "compiler_cxt.hpp"
 #include "ast.hpp"
 #include "parser.hpp"
@@ -13,6 +12,8 @@
 #include <vector>
 #include <string>
 
+class SemanticConfigLoader;
+
 class SemanticAnalyzer {
 public:
     struct Type {
@@ -22,7 +23,7 @@ public:
     };
 
     SymbolsTable symbols_table;
-    SemanticConfigLoader config_loader;
+    std::unique_ptr<SemanticConfigLoader> config_loader;
 
     CompilerCxt& cxt;
     Parser& parser;
@@ -32,45 +33,58 @@ public:
 
     std::unordered_map<
         std::string,
-        std::function<std::unique_ptr<SemanticAst::Statement>(const ASTNode&)>>
+        std::function<std::unique_ptr<SemanticAst::Statement>(const ASTNode&, bool)>>
         statement_analyzers = {
-        {"declaration stmt", [this](const ASTNode& node) {
-            return analyze_variable_declaration(node);
+        {"declaration stmt", [this](const ASTNode& node, bool is_in_loop) {
+            return analyze_variable_declaration(node, is_in_loop);
         }},
-        {"if stmt", [this](const ASTNode& node) {
-            return analyze_if_statement(node);
+        {"if stmt", [this](const ASTNode& node, bool is_in_loop) {
+            return analyze_if_statement(node, is_in_loop);
+        }},
+        {"function stmt", [this](const ASTNode& node, bool is_in_loop) {
+            return analyze_function_definition(node, is_in_loop);
+        }},
+        {"while stmt", [this](const ASTNode& node, bool is_in_loop) {
+            return analyze_while_statement(node, is_in_loop);
+        }},
+        {"assignment stmt", [this](const ASTNode& node, bool is_in_loop) {
+            return analyze_assignment(node, is_in_loop);
         }}
-        //{"while stmt", [this](const ASTNode& node) { ... }}
     };
-
-    bool permit_global_overshadowing = true;
 
     std::unordered_map<std::string, std::vector<std::string>> stmt_captures = {
         {"declaration stmt", {"type", "var name"}},
-        {"if stmt", {"cond"}},
-        {"while stmt", {"cond"}},
-        {"function stmt", {"func name", "return type"}}
+        {"if stmt", {"condition"}},
+        {"while stmt", {"condition"}},
+        {"function stmt", {"func name", "return type"}},
+        {"assignment stmt", {"assigned var", "value"}}
     };
 
-    void run(std::vector<ASTNode>& input);
+    std::vector<SemanticAst::Statement> run(std::vector<ASTNode>& input);
 
-    SemanticAnalyzer(std::filesystem::path file, std::filesystem::path Parser_config, Parser &parser, CompilerCxt &Cxt);
+    SemanticAnalyzer(std::filesystem::path file, std::filesystem::path &&Parser_config, Parser &parser, CompilerCxt &Cxt);
+    ~SemanticAnalyzer() noexcept;
 
     void check_capture(std::unordered_set<std::string> &captures, std::string &capture, std::string &stmt);
-    void check_capture(std::unordered_set<std::string> &captures, std::string &&capture, std::string &stmt);
 
     void validate_parser_grammar();
 
-    std::unique_ptr<SemanticAst::Statement> SemanticAnalyzer::analyze_stmt(const ASTNode& node);
+    std::unique_ptr<SemanticAst::Expression> analyze_expr(const ASTNode& node);
 
-    std::unique_ptr<SemanticAst::Expression> SemanticAnalyzer::analyze_expr(const ASTNode& node);
+    std::unique_ptr<SemanticAst::Statement> analyze_stmt(const ASTNode &node, bool is_in_loop = false);
 
     std::unique_ptr<SemanticAst::VariableDeclaration>
-    analyze_variable_declaration(const ASTNode& node);
+    analyze_variable_declaration(const ASTNode& node, bool is_in_loop);
+
+    std::unique_ptr<SemanticAst::Assignment> 
+    analyze_assignment(const ASTNode &node, bool is_in_loop);
 
     std::unique_ptr<SemanticAst::FunctionDefinition>
-    analyze_function_definition(const ASTNode& node);
+    analyze_function_definition(const ASTNode& node, bool is_in_loop);
 
     std::unique_ptr<SemanticAst::IfStatement>
-    analyze_if_statement(const ASTNode& node);
+    analyze_if_statement(const ASTNode& node, bool is_in_loop);
+    
+    std::unique_ptr<SemanticAst::WhileStatement> 
+    analyze_while_statement(const ASTNode &node, bool is_in_loop);
 };

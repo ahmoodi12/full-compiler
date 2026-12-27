@@ -87,8 +87,8 @@ namespace SemanticAst {
     };  
 
     struct Assignment : Statement {
-        std::unique_ptr<Expression> lhs;
-        std::unique_ptr<Expression> rhs;
+        SymbolsTable::Symbol* assigned_var;
+        std::unique_ptr<Expression> value_expr;
 
         Assignment(const ASTNode* source)
             : Statement(Kind::Assignment, source) {}
