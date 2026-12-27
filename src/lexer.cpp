@@ -118,7 +118,7 @@ Lexer::Rule* Lexer::find_lex_rule(std::string key) {
     return nullptr;
 }
 
-void Lexer::print_output(const std::vector<Token>& output) const {
+void Lexer::print_output(const std::vector<Token>& output, bool after_macro_processing) const {
     using namespace ansiColors;
 
     // Group tokens by file.
@@ -133,7 +133,7 @@ void Lexer::print_output(const std::vector<Token>& output) const {
     }
 
     std::cout << bold << cyan
-              << "\n========== LEXER OUTPUT ==========\n"
+              << (after_macro_processing ? "\n========== MACRO PROCESSOR OUTPUT ==========\n" : "\n========== LEXER OUTPUT ==========\n")
               << reset;
 
     for (const auto& [file, tokens] : grouped) {

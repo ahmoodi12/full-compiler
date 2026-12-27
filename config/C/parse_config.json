@@ -16,7 +16,7 @@
 
       "scope": {"pattern": [["#block"]]},
       
-      "return_stmt": { "pattern": [["return"], { "optional": ["__expr__"] }, [";"]] },
+      "return stmt": { "pattern": [["return"], { "optional": ["__expr__"] }, [";"]] },
       
       "assignment stmt": { "pattern": [[{"assigned var": "identifier"}], ["="], [{"value": "__expr__"}, ";"]] },
       

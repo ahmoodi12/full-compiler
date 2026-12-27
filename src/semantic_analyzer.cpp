@@ -12,8 +12,8 @@ SemanticAnalyzer::SemanticAnalyzer(
     std::filesystem::path&& Parser_config, 
     Parser &parser, 
     CompilerCxt &Cxt) 
-    : cxt(Cxt), parser(parser), parser_config(Parser_config) {
-        config_loader = std::make_unique<SemanticConfigLoader>(cxt);
+    : compiler_cxt(Cxt), parser(parser), parser_config(Parser_config) {
+        config_loader = std::make_unique<SemanticConfigLoader>(compiler_cxt);
         config_loader->load(this, file);
         validate_parser_grammar();
     }
@@ -21,7 +21,7 @@ SemanticAnalyzer::SemanticAnalyzer(
 
 void SemanticAnalyzer::check_capture(std::unordered_set<std::string>& captures, std::string& capture, std::string& stmt) {
     if (!captures.contains(capture)) {
-        utils::error(ErrorInfo{stmt + " needs to have a '" + capture + "' capture.", {&parser_config}}, cxt);
+        utils::error(ErrorInfo{stmt + " needs to have a '" + capture + "' capture.", {&parser_config}}, compiler_cxt);
     }
 }
 
@@ -55,59 +55,59 @@ void SemanticAnalyzer::validate_parser_grammar() {
     if (stmt_captures.size() > found_stmts.size()) {
         for (auto& [stmt, required_captures] : stmt_captures) {
             if (std::find(found_stmts.begin(), found_stmts.end(), &stmt) == found_stmts.end()) {
-                utils::error(ErrorInfo{"couldn't find '" + stmt + "' statement in the parser grammar config", ErrorLocation{&parser_config}}, cxt);
+                utils::error(ErrorInfo{"couldn't find '" + stmt + "' statement in the parser grammar config", ErrorLocation{&parser_config}}, compiler_cxt);
             }
         }
     }
 }   
 
 
-std::unique_ptr<SemanticAst::VariableDeclaration>
-SemanticAnalyzer::analyze_variable_declaration(const ASTNode &node, bool is_in_loop) {
+std::unique_ptr<SemanticAst::Statement>
+SemanticAnalyzer::analyze_variable_declaration(const ASTNode &node, AnalysisContext* cxt) {
     SymbolsTable::Symbol variable;
 
     variable.kind = SymbolsTable::Kind::Variable;
     variable.name = node.captures.at("var name")->token.data;
     variable.type = node.captures.at("type")->token.data;
 
-    SemanticAst::VariableDeclaration decl{&node};
+    SemanticAst::Statement decl{SemanticAst::Kind::VariableDeclaration, &node};
     decl.symbol = &symbols_table.add_symbol(variable);
 
     if (node.captures.contains("value")) {
-        decl.initializer = analyze_expr(*node.captures.at("value"));
+        decl.initializer = analyze_expr(*node.captures.at("value"), cxt);
         decl.symbol->initialized = true;
     }
-    return std::make_unique<SemanticAst::VariableDeclaration>(std::move(decl));
+    return std::make_unique<SemanticAst::Statement>(std::move(decl));
 }
 
-std::unique_ptr<SemanticAst::Assignment>
-SemanticAnalyzer::analyze_assignment(const ASTNode &node, bool is_in_loop) {
-    SemanticAst::Assignment stmt{&node};
+std::unique_ptr<SemanticAst::Statement>
+SemanticAnalyzer::analyze_assignment(const ASTNode &node, AnalysisContext* cxt) {
     auto* assigned_var = symbols_table.find_symbol(node.captures.at("assigned var")->token.data);
     if (!assigned_var) {
         utils::error(ErrorInfo{
             "undeclared symbol '" + node.token.data + "'.",
             node.token.loc
-        }, cxt);
+        }, compiler_cxt);
     }
     
-    auto value = analyze_expr(*node.captures.at("value"));
+    auto value = analyze_expr(*node.captures.at("value"), cxt);
 
     if (value->resolved_type != assigned_var->type) {
         utils::error(ErrorInfo{
             "assignment has a type mismatch, " + node.token.data + "' has the type '" + assigned_var->type + "' and the value expression has the resolved type '" + value->resolved_type + "'",
             node.token.loc
-        }, cxt);
+        }, compiler_cxt);
     }
 
+    SemanticAst::Statement stmt{SemanticAst::Kind::Assignment, &node};
     stmt.assigned_var = assigned_var;
     stmt.value_expr = std::move(value);
 
-    return std::make_unique<SemanticAst::Assignment>(std::move(stmt));
+    return std::make_unique<SemanticAst::Statement>(std::move(stmt));
 }
 
-std::unique_ptr<SemanticAst::FunctionDefinition>
-SemanticAnalyzer::analyze_function_definition(const ASTNode &node, bool is_in_loop) {
+std::unique_ptr<SemanticAst::Statement>
+SemanticAnalyzer::analyze_function_definition(const ASTNode &node, AnalysisContext* cxt) {
     std::string& func_name = node.captures.at("func name")->token.data;
     std::string& return_type = node.captures.at("return type")->token.data;
 
@@ -121,63 +121,108 @@ SemanticAnalyzer::analyze_function_definition(const ASTNode &node, bool is_in_lo
         function_symbol = &symbols_table.add_symbol(func_symbol);
     }
 
-    SemanticAst::FunctionDefinition function{&node};
+    SemanticAst::Statement function{SemanticAst::Kind::FunctionDefinition, &node};
     function.symbol = function_symbol;
 
     // function scope
     symbols_table.create_scope();
 
+    AnalysisContext func_cxt;
+    func_cxt.current_function = function.symbol;
+
     for (auto& child : node.children) {
         if (child->token.label == "#function arg") {
-            function.parameters.push_back(analyze_variable_declaration(*child, is_in_loop));
+            function.parameters.push_back(analyze_variable_declaration(*child, cxt));
         } else if (child->token.label == "#block") {
             for (auto& stmt : child->children) {
-                function.body.push_back(analyze_stmt(*stmt));
+                function.body.push_back(analyze_stmt(*stmt, &func_cxt));
             }
         }
     }
 
-    return std::make_unique<SemanticAst::FunctionDefinition>(std::move(function));
+    return std::make_unique<SemanticAst::Statement>(std::move(function));
 }
 
-std::unique_ptr<SemanticAst::IfStatement>
-SemanticAnalyzer::analyze_if_statement(const ASTNode &node, bool is_in_loop) {
-    SemanticAst::IfStatement if_stmt{&node};
+std::unique_ptr<SemanticAst::Statement>
+SemanticAnalyzer::analyze_if_statement(const ASTNode &node, AnalysisContext* cxt) {
+    SemanticAst::Statement if_stmt{SemanticAst::Kind::IfStatement, &node};
 
-    if_stmt.condition = analyze_expr(*node.captures.at("condition"));
+    if_stmt.condition = analyze_expr(*node.captures.at("condition"), cxt);
     
+    // if scope
+    symbols_table.create_scope();
     for (auto& stmt : node.children[0]->children) {  // if block
-        if_stmt.then_branch.push_back(analyze_stmt(*stmt));
+        if_stmt.body.push_back(analyze_stmt(*stmt, cxt));
     }
+
+    symbols_table.pop_scope();
+
     if (node.captures.contains("else stmt")) {
+        // else scope
+        symbols_table.create_scope();
         for (auto& stmt : node.captures.at("else stmt")->children[0]->children) {
-            if_stmt.else_branch.push_back(analyze_stmt(*stmt));
+            if_stmt.else_branch.push_back(analyze_stmt(*stmt, cxt));
         }
+        symbols_table.pop_scope();
     }
 
-    return std::make_unique<SemanticAst::IfStatement>(std::move(if_stmt));
+    return std::make_unique<SemanticAst::Statement>(std::move(if_stmt));
 }
 
-std::unique_ptr<SemanticAst::WhileStatement>
-SemanticAnalyzer::analyze_while_statement(const ASTNode &node, bool is_in_loop) {
-    SemanticAst::WhileStatement while_stmt{&node};
+std::unique_ptr<SemanticAst::Statement>
+SemanticAnalyzer::analyze_while_statement(const ASTNode &node, AnalysisContext* cxt) {
+    SemanticAst::Statement while_stmt{SemanticAst::Kind::WhileStatement, &node};
 
-    while_stmt.condition = analyze_expr(*node.captures.at("condition"));
+    cxt->loop_depth++;
+
+    while_stmt.condition = analyze_expr(*node.captures.at("condition"), cxt);
     
+    symbols_table.create_scope();
     for (auto& stmt : node.children[0]->children) {  // if block
-        while_stmt.body.push_back(analyze_stmt(*stmt, true));
+        while_stmt.body.push_back(analyze_stmt(*stmt, cxt));
+    }
+    symbols_table.pop_scope();
+
+    return std::make_unique<SemanticAst::Statement>(std::move(while_stmt));
+}
+
+std::unique_ptr<SemanticAst::Statement>
+SemanticAnalyzer::analyze_return_statement(
+    const ASTNode& node,
+    AnalysisContext* cxt
+) {
+    if (!cxt->is_in_function()) {
+        utils::error(ErrorInfo{
+            "return statement outside of function.",
+            node.token.loc
+        }, compiler_cxt);
     }
 
-    return std::make_unique<SemanticAst::WhileStatement>(std::move(while_stmt));
+    std::unique_ptr<SemanticAst::Expression> value = nullptr;
+    if (!node.children.empty()) {
+        value = analyze_expr(*node.children[0], cxt);
+    }
+
+    if (value->resolved_type != cxt->current_function->type) {
+        utils::error(ErrorInfo{
+            "return type mismatch.",
+            node.token.loc, {ErrorInfo{"function should return '" + cxt->current_function->type + "'.", node.token.loc}}
+        }, compiler_cxt);
+    }
+
+    SemanticAst::Statement stmt{SemanticAst::Kind::ReturnStatement, &node};
+    stmt.value = std::move(value);
+
+    return std::make_unique<SemanticAst::Statement>(std::move(stmt));
 }
 
 std::unique_ptr<SemanticAst::Expression>
-SemanticAnalyzer::analyze_expr(const ASTNode& node){
+SemanticAnalyzer::analyze_expr(const ASTNode& node, AnalysisContext* cxt){
     if (PrattParser::has(node.expr_kind, PrattParser::Infix)) {
-        auto expr = std::make_unique<SemanticAst::BinaryExpression>(&node);
+        auto expr = std::make_unique<SemanticAst::Expression>(SemanticAst::Kind::BinaryExpression, &node);
 
-        expr->lhs = analyze_expr(*node.children[0]);
-        expr->rhs = analyze_expr(*node.children[1]);
+        expr->lhs = analyze_expr(*node.children[0], cxt);
+        expr->rhs = analyze_expr(*node.children[1], cxt);
         expr->op = node.token;
 
         if (expr->lhs->resolved_type != expr->rhs->resolved_type) {
@@ -185,7 +230,7 @@ SemanticAnalyzer::analyze_expr(const ASTNode& node){
                 "type mismatch, got '" + expr->lhs->resolved_type +
                 "' and '" + expr->rhs->resolved_type + "'",
                 node.token.loc
-            }, cxt);
+            }, compiler_cxt);
         }
 
         expr->resolved_type = expr->lhs->resolved_type;
@@ -195,10 +240,10 @@ SemanticAnalyzer::analyze_expr(const ASTNode& node){
     if (PrattParser::has(node.expr_kind, PrattParser::Prefix) ||
         PrattParser::has(node.expr_kind, PrattParser::Postfix)) {
 
-        auto expr = std::make_unique<SemanticAst::UnaryExpression>(&node);
+        auto expr = std::make_unique<SemanticAst::Expression>(SemanticAst::Kind::UnaryExpression, &node);
 
         expr->postfix = PrattParser::has(node.expr_kind, PrattParser::Postfix);
-        expr->operand = analyze_expr(*node.children[0]);
+        expr->operand = analyze_expr(*node.children[0], cxt);
         expr->op = node.token;
 
         expr->resolved_type = expr->operand->resolved_type;
@@ -214,13 +259,13 @@ SemanticAnalyzer::analyze_expr(const ASTNode& node){
                 "unknown type '" + node.token.label + "'.",
                 node.token.loc,
                 {ErrorInfo{"it is not defined as a valid type in the semantic config json"}}
-            }, cxt);
+            }, compiler_cxt);
         }
 
         const auto& type = it->second;
 
         if (type.compiler_type == "variable") {
-            auto expr = std::make_unique<SemanticAst::VariableExpression>(&node);
+            auto expr = std::make_unique<SemanticAst::Expression>(SemanticAst::Kind::VariableExpression, &node);
 
             expr->symbol = symbols_table.find_symbol(node.token.data);
 
@@ -228,14 +273,14 @@ SemanticAnalyzer::analyze_expr(const ASTNode& node){
                 utils::error(ErrorInfo{
                     "undeclared symbol '" + node.token.data + "'.",
                     node.token.loc
-                }, cxt);
+                }, compiler_cxt);
             }
 
             expr->resolved_type = expr->symbol->type;
             return expr;
         }
 
-        auto expr = std::make_unique<SemanticAst::LiteralExpression>(&node);
+        auto expr = std::make_unique<SemanticAst::Expression>(SemanticAst::Kind::Literal, &node);
 
         if (type.compiler_type == "float") {
             auto val = utils::parse_double(node.token.data);
@@ -244,7 +289,7 @@ SemanticAnalyzer::analyze_expr(const ASTNode& node){
                 utils::error(ErrorInfo{
                     "failed to parse floating point number '" + node.token.data + "'.",
                     node.token.loc
-                }, cxt);
+                }, compiler_cxt);
             }
 
             expr->float_conversion = val;
@@ -256,30 +301,30 @@ SemanticAnalyzer::analyze_expr(const ASTNode& node){
                 utils::error(ErrorInfo{
                     "failed to parse integer '" + node.token.data + "'.",
                     node.token.loc
-                }, cxt);
+                }, compiler_cxt);
             }
 
             expr->int_conversion = val;
         }
         else {
-            utils::error(ErrorInfo{"unsupported literal kind '" + node.token.label, node.token.loc}, cxt);    // Handle unsupported literal kinds.
+            utils::error(ErrorInfo{"unsupported literal kind '" + node.token.label, node.token.loc}, compiler_cxt);    // Handle unsupported literal kinds.
         }
 
         expr->resolved_type = type.langauge_type_name;
         return expr;
     }
     
-    utils::error(ErrorInfo{"unknown expression.", node.token.loc}, cxt);
+    utils::error(ErrorInfo{"unknown expression.", node.token.loc}, compiler_cxt);
     __builtin_unreachable();
 }
 
 std::unique_ptr<SemanticAst::Statement>
-SemanticAnalyzer::analyze_stmt(const ASTNode& node, bool is_in_loop) {
+SemanticAnalyzer::analyze_stmt(const ASTNode& node, AnalysisContext* cxt) {
     // Handle expressions separately for now.
     if (node.token.label == "expression") {
-        auto expression = analyze_expr(*node.children[0]);
+        auto expression = analyze_expr(*node.children[0], cxt);
 
-        SemanticAst::ExprStmt expr_stmt{&node};
+        SemanticAst::Statement expr_stmt{SemanticAst::Kind::ExprStmt, &node};
         expr_stmt.expr = std::move(expression);
 
         return std::make_unique<SemanticAst::Statement>(std::move(expr_stmt));
@@ -288,16 +333,17 @@ SemanticAnalyzer::analyze_stmt(const ASTNode& node, bool is_in_loop) {
     auto it = statement_analyzers.find(node.token.label);
 
     if (it == statement_analyzers.end()) {
-        utils::error(ErrorInfo{"unknown statement " + node.token.label + ".", node.token.loc}, cxt);
+        utils::error(ErrorInfo{"unknown statement '" + node.token.label + "'.", node.token.loc}, compiler_cxt);
     }
 
-    return it->second(node, is_in_loop);
+    return it->second(node, cxt);
 }
 
-std::vector<SemanticAst::Statement> SemanticAnalyzer::run(std::vector<ASTNode>& input) {
-    std::vector<SemanticAst::Statement> output;
+std::vector<std::unique_ptr<SemanticAst::Statement>> SemanticAnalyzer::run(std::vector<ASTNode>& input) {
+    std::vector<std::unique_ptr<SemanticAst::Statement>> output;
     for (auto& node : input) {
-        output.push_back(std::move(*analyze_stmt(node)));
+        AnalysisContext cxt;
+        output.push_back(analyze_stmt(node, &cxt));
     }
 
     return output;

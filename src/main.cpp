@@ -5,6 +5,7 @@
 #include "parser.hpp"
 #include "macro_processor.hpp"
 #include "semantic_analyzer.hpp"
+#include "semantic_ast.hpp"
 
 
 namespace argparse = cxxopts;
@@ -92,16 +93,20 @@ int main(int argc, char **argv)
     lex_output = marco_processor.run(&lex_output);
 
     if (cxt.debug_mode) {
-        lexer.print_output(lex_output);
+        lexer.print_output(lex_output, true);
     }
 
     auto parse_output = parser.run(&lex_output);
 
     if (cxt.debug_mode) {
-        ASTPrinter().print(&parse_output);
+        ASTPrinter::print(&parse_output);
     }
 
     auto semantic_output = semantic_analyzer.run(parse_output);
+
+    if (cxt.debug_mode) {
+        SemanticAst::SemanticASTPrinter::print(&semantic_output);
+    }
 
     return 0;
 }
