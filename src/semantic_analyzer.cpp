@@ -292,6 +292,7 @@ SemanticAnalyzer::analyze_expr(const ASTNode& node, AnalysisContext* cxt){
                 }, compiler_cxt);
             }
 
+            expr->value = node.token;
             expr->float_conversion = val;
         }
         else if (type.compiler_type == "integer") {
@@ -304,6 +305,7 @@ SemanticAnalyzer::analyze_expr(const ASTNode& node, AnalysisContext* cxt){
                 }, compiler_cxt);
             }
 
+            expr->value = node.token;
             expr->int_conversion = val;
         }
         else {

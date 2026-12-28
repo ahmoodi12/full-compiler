@@ -96,7 +96,9 @@ class SemanticASTPrinter {
 private:
     struct NodeEntry {
         std::string label;
-        const SemanticAst::SemanticASTNode* node = nullptr;
+
+        const SemanticAst::Statement* statement = nullptr;
+        const SemanticAst::Expression* expression = nullptr;
 
         const std::vector<
             std::unique_ptr<SemanticAst::Statement>
@@ -123,7 +125,7 @@ public:
         }
 
         for (size_t i = 0; i < root->size(); ++i) {
-            print_node(
+            print_statement(
                 (*root)[i].get(),
                 "",
                 i + 1 == root->size()
@@ -165,11 +167,11 @@ private:
         }
     }
 
-    static void print_type(const SemanticAst::Expression& expression) {
+    static void print_type(const Expression& expression) {
         using namespace ansiColors;
 
         std::cout << " "
-                  << dim << "[type: "
+                  << dim << "["
                   << expression.resolved_type
                   << "]" << reset;
     }
@@ -204,7 +206,7 @@ private:
 
     static void print_block(
         const std::vector<
-            std::unique_ptr<SemanticAst::Statement>
+            std::unique_ptr<Statement>
         >* statements,
         const std::string& prefix,
         bool last,
@@ -224,7 +226,7 @@ private:
             prefix + (last ? "    " : "|   ");
 
         for (size_t i = 0; i < statements->size(); ++i) {
-            print_node(
+            print_statement(
                 (*statements)[i].get(),
                 child_prefix,
                 i + 1 == statements->size()
@@ -232,8 +234,56 @@ private:
         }
     }
 
-    static void print_node(
-        const SemanticAst::SemanticASTNode* node,
+    static void print_children(
+        const std::vector<NodeEntry>& children,
+        const std::string& prefix,
+        bool last
+    ) {
+        const std::string child_prefix =
+            prefix + (last ? "    " : "|   ");
+
+        for (size_t i = 0; i < children.size(); ++i) {
+            const auto& child = children[i];
+            const bool child_is_last = i + 1 == children.size();
+
+            if (child.block) {
+                print_block(
+                    child.block,
+                    child_prefix,
+                    child_is_last,
+                    child.label
+                );
+            }
+            else if (child.statement) {
+                print_statement(
+                    child.statement,
+                    child_prefix,
+                    child_is_last,
+                    child.label
+                );
+            }
+            else if (child.expression) {
+                print_expression(
+                    child.expression,
+                    child_prefix,
+                    child_is_last,
+                    child.label
+                );
+            }
+            else {
+                print_connector(child_prefix, child_is_last);
+                print_edge_label(child.label);
+                std::cout << child.text << '\n';
+            }
+        }
+    }
+
+    // --------------------------------------------------
+    // STATEMENTS
+    // --------------------------------------------------
+
+    static void print_statement(
+        const Statement* statement,
         const std::string& prefix,
         bool last,
         const std::string& edge_label = ""
@@ -241,38 +291,32 @@ private:
         using namespace SemanticAst;
         using namespace ansiColors;
 
-        if (!node)
+        if (!statement)
             return;
+
+        const Statement& n = *statement;
 
         print_connector(prefix, last);
         print_edge_label(edge_label);
 
         std::vector<NodeEntry> children;
 
-        switch (node->kind) {
+        switch (n.kind) {
 
-            // Statements
             case Kind::FunctionDefinition: {
-                const auto& n =
-                    static_cast<const Statement&>(*node);
-
                 std::cout << bright_green
                           << "function stmt"
                           << reset;
 
                 if (n.symbol) {
                     children.push_back({
-                        "",
-                        nullptr,
-                        nullptr,
-                        std::string(magenta) + "@" + bright_blue + "func name " + reset + "= " + n.symbol->name
+                        "func name", nullptr, nullptr, nullptr,
+                        n.symbol->name
                     });
 
                     children.push_back({
-                        "",
-                        nullptr,
-                        nullptr,
-                        std::string(magenta) + "@" + bright_blue + "return type" + reset + " = " + n.symbol->type
+                        "return type", nullptr, nullptr, nullptr,
+                        n.symbol->type
                     });
                 }
 
@@ -281,12 +325,14 @@ private:
                         "parameter",
                         parameter.get(),
                         nullptr,
+                        nullptr,
                         ""
                     });
                 }
 
                 children.push_back({
-                    "",
+                    "body",
+                    nullptr,
                     nullptr,
                     &n.body,
                     ""
@@ -296,32 +342,26 @@ private:
             }
 
             case Kind::VariableDeclaration: {
-                const auto& n =
-                    static_cast<const Statement&>(*node);
-
                 std::cout << bright_green
                           << "declaration stmt"
                           << reset;
 
                 if (n.symbol) {
                     children.push_back({
-                        "",
-                        nullptr,
-                        nullptr,
-                        std::string(magenta) + "@" + bright_blue + "type " + reset + "= " + n.symbol->type
+                        "type", nullptr, nullptr, nullptr,
+                        n.symbol->type
                     });
 
                     children.push_back({
-                        "",
-                        nullptr,
-                        nullptr,
-                        std::string(magenta) + "@" + bright_blue + "var name " + reset + "= " + n.symbol->name
+                        "var name", nullptr, nullptr, nullptr,
+                        n.symbol->name
                     });
                 }
 
                 if (n.initializer) {
                     children.push_back({
                         "initializer",
+                        nullptr,
                         n.initializer.get(),
                         nullptr,
                         ""
@@ -332,9 +372,6 @@ private:
             }
 
             case Kind::IfStatement: {
-                const auto& n =
-                    static_cast<const Statement&>(*node);
-
                 std::cout << bright_green
                           << "if stmt"
                           << reset;
@@ -342,6 +379,7 @@ private:
                 if (n.condition) {
                     children.push_back({
                         "condition",
+                        nullptr,
                         n.condition.get(),
                         nullptr,
                         ""
@@ -349,7 +387,8 @@ private:
                 }
 
                 children.push_back({
-                    "@then stmt",
+                    "then stmt",
+                    nullptr,
                     nullptr,
                     &n.body,
                     ""
@@ -357,7 +396,8 @@ private:
 
                 if (!n.else_branch.empty()) {
                     children.push_back({
-                        "@else stmt",
+                        "else stmt",
+                        nullptr,
                         nullptr,
                         &n.else_branch,
                         ""
@@ -368,9 +408,6 @@ private:
             }
 
             case Kind::WhileStatement: {
-                const auto& n =
-                    static_cast<const Statement&>(*node);
-
                 std::cout << bright_green
                           << "while stmt"
                           << reset;
@@ -378,6 +415,7 @@ private:
                 if (n.condition) {
                     children.push_back({
                         "condition",
+                        nullptr,
                         n.condition.get(),
                         nullptr,
                         ""
@@ -385,7 +423,8 @@ private:
                 }
 
                 children.push_back({
-                    "@body",
+                    "body",
+                    nullptr,
                     nullptr,
                     &n.body,
                     ""
@@ -395,16 +434,14 @@ private:
             }
 
             case Kind::ReturnStatement: {
-                const auto& n =
-                    static_cast<const Statement&>(*node);
-
                 std::cout << bright_green
                           << "return stmt"
                           << reset;
 
                 if (n.value) {
                     children.push_back({
-                        "",
+                        "value",
+                        nullptr,
                         n.value.get(),
                         nullptr,
                         ""
@@ -415,26 +452,24 @@ private:
             }
 
             case Kind::Assignment: {
-                const auto& n =
-                    static_cast<const Statement&>(*node);
-
                 std::cout << bright_green
                           << "assignment stmt"
                           << reset;
 
                 children.push_back({
-                    "",
+                    "assigned var",
                     nullptr,
                     nullptr,
-                    std::string(magenta) + "@" + bright_blue + "assigned var " + reset + "= " +
-                    (n.assigned_var
+                    nullptr,
+                    n.assigned_var
                         ? n.assigned_var->name
-                        : "<null>")
+                        : "<null>"
                 });
 
                 if (n.value_expr) {
                     children.push_back({
                         "value",
+                        nullptr,
                         n.value_expr.get(),
                         nullptr,
                         ""
@@ -445,9 +480,6 @@ private:
             }
 
             case Kind::ExprStmt: {
-                const auto& n =
-                    static_cast<const Statement&>(*node);
-
                 std::cout << bright_green
                           << "expression stmt"
                           << reset;
@@ -455,6 +487,7 @@ private:
                 if (n.expr) {
                     children.push_back({
                         "",
+                        nullptr,
                         n.expr.get(),
                         nullptr,
                         ""
@@ -464,29 +497,55 @@ private:
                 break;
             }
 
-            // Expressions
-            case Kind::BinaryExpression: {
-                const auto& n =
-                    static_cast<const Expression&>(*node);
+            default:
+                std::cout << red
+                          << "invalid statement kind"
+                          << reset;
+                break;
+        }
 
+        std::cout << '\n';
+        print_children(children, prefix, last);
+    }
+
+    // --------------------------------------------------
+    // EXPRESSIONS
+    // --------------------------------------------------
+
+    static void print_expression(
+        const Expression* expression,
+        const std::string& prefix,
+        bool last,
+        const std::string& edge_label = ""
+    ) {
+        using namespace SemanticAst;
+        using namespace ansiColors;
+
+        if (!expression)
+            return;
+
+        const Expression& n = *expression;
+
+        print_connector(prefix, last);
+        print_edge_label(edge_label);
+
+        std::vector<NodeEntry> children;
+
+        switch (n.kind) {
+
+            case Kind::BinaryExpression: {
                 print_token(n.op);
                 print_type(n);
 
                 if (n.lhs) {
                     children.push_back({
-                        "",
-                        n.lhs.get(),
-                        nullptr,
-                        ""
+                        "lhs", nullptr, n.lhs.get(), nullptr, ""
                     });
                 }
 
                 if (n.rhs) {
                     children.push_back({
-                        "",
-                        n.rhs.get(),
-                        nullptr,
-                        ""
+                        "rhs", nullptr, n.rhs.get(), nullptr, ""
                     });
                 }
 
@@ -494,9 +553,6 @@ private:
             }
 
             case Kind::UnaryExpression: {
-                const auto& n =
-                    static_cast<const Expression&>(*node);
-
                 print_token(n.op);
 
                 std::cout << " "
@@ -506,10 +562,7 @@ private:
 
                 if (n.operand) {
                     children.push_back({
-                        "",
-                        n.operand.get(),
-                        nullptr,
-                        ""
+                        "operand", nullptr, n.operand.get(), nullptr, ""
                     });
                 }
 
@@ -518,9 +571,6 @@ private:
 
             case Kind::VariableExpression:
             case Kind::Identifier: {
-                const auto& n =
-                    static_cast<const Expression&>(*node);
-
                 std::cout << bright_green
                           << "identifier"
                           << reset
@@ -533,9 +583,6 @@ private:
             }
 
             case Kind::Literal: {
-                const auto& n =
-                    static_cast<const Expression&>(*node);
-
                 print_token(n.value);
                 print_type(n);
 
@@ -543,9 +590,6 @@ private:
             }
 
             case Kind::FunctionCall: {
-                const auto& n =
-                    static_cast<const Expression&>(*node);
-
                 std::cout << bright_green
                           << "function call"
                           << reset
@@ -553,8 +597,11 @@ private:
 
                 if (n.function && n.function->symbol) {
                     print_symbol(n.function->symbol);
-                } else {
-                    std::cout << red << "<null function>" << reset;
+                }
+                else {
+                    std::cout << red
+                              << "<null function>"
+                              << reset;
                 }
 
                 print_type(n);
@@ -562,6 +609,7 @@ private:
                 for (const auto& argument : n.arguments) {
                     children.push_back({
                         "argument",
+                        nullptr,
                         argument.get(),
                         nullptr,
                         ""
@@ -570,41 +618,16 @@ private:
 
                 break;
             }
+
+            default:
+                std::cout << red
+                          << "invalid expression kind"
+                          << reset;
+                break;
         }
 
         std::cout << '\n';
-
-        const std::string child_prefix =
-            prefix + (last ? "    " : "|   ");
-
-        for (size_t i = 0; i < children.size(); ++i) {
-            const auto& child = children[i];
-            const bool child_is_last = (i + 1 == children.size());
-
-            if (child.block) {
-                print_block(
-                    child.block,
-                    child_prefix,
-                    child_is_last,
-                    child.label
-                );
-            }
-            else if (child.node) {
-                print_node(
-                    child.node,
-                    child_prefix,
-                    child_is_last,
-                    child.label
-                );
-            }
-            else {
-                print_text_child(
-                    child.text,
-                    child_prefix,
-                    child_is_last
-                );
-            }
-        }
+        print_children(children, prefix, last);
     }
 };
 }
