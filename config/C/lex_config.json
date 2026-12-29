@@ -72,6 +72,7 @@
     "90": ["ifndef", "#ifndef", false],
     "91": ["endif", "#endif", false],
     "92": ["else", "#else", false],
-    "93": ["elif", "#elif", false]
+    "93": ["elif", "#elif", false],
+    "94": ["void", "void", false]
   }
 }

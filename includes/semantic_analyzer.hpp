@@ -20,6 +20,7 @@ public:
         std::string compiler_type;
         std::string token_label;
         std::string langauge_type_name;   // stores the type the same way it is represented in the language for example string in cpp is string but in python is str, if this was compiling python then str would be stored here.
+        std::pair<std::string, std::string> quotes;
     };
 
     struct AnalysisContext {
@@ -67,6 +68,12 @@ public:
         {"return stmt", [this](const ASTNode& node, AnalysisContext* cxt) {
             return analyze_return_statement(node, cxt);
         }},
+        {"break stmt", [this](const ASTNode& node, AnalysisContext* cxt) {
+            return analyze_break_statement(node, cxt);
+        }},
+        {"continue stmt", [this](const ASTNode& node, AnalysisContext* cxt) {
+            return analyze_continue_statement(node, cxt);
+        }}
     };
 
     std::unordered_map<std::string, std::vector<std::string>> stmt_captures = {
@@ -74,7 +81,11 @@ public:
         {"if stmt", {"condition"}},
         {"while stmt", {"condition"}},
         {"function stmt", {"func name", "return type"}},
-        {"assignment stmt", {"assigned var", "value"}}
+        {"assignment stmt", {"assigned var", "value"}},
+    };
+
+    std::unordered_map<std::string, std::vector<std::string>> var_stmt_captures = {
+        {"#function arg", {"type", "var name"}},
     };
 
     std::unique_ptr<SemanticAst::Statement> 
@@ -95,6 +106,12 @@ public:
     std::unique_ptr<SemanticAst::Statement>
     analyze_return_statement(const ASTNode &node, AnalysisContext *cxt);
 
+    std::unique_ptr<SemanticAst::Statement>
+    analyze_break_statement(const ASTNode &node, AnalysisContext *cxt);
+
+    std::unique_ptr<SemanticAst::Statement>
+    analyze_continue_statement(const ASTNode &node, AnalysisContext *cxt);
+
     std::unique_ptr<SemanticAst::Expression> 
     analyze_expr(const ASTNode &node, AnalysisContext *cxt);
 
@@ -108,7 +125,6 @@ public:
 
     void check_capture(std::unordered_set<std::string> &captures, std::string &capture, std::string &stmt);
 
-    void validate_parser_grammar();
-
+    void validate_parser_statements(std::vector<Parser::Rule> &rules, std::unordered_map<std::string, std::vector<std::string>> stmt_captures);
 
 };

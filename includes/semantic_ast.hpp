@@ -15,6 +15,7 @@
 
 namespace SemanticAst {
     enum class Kind {
+        None,
         VariableDeclaration,
         FunctionDefinition,
         IfStatement,
@@ -26,8 +27,14 @@ namespace SemanticAst {
         VariableExpression,
         FunctionCall,
         Identifier,
-        Literal,
-        ExprStmt
+        IntLiteral,
+        FloatLiteral,
+        StringLiteral,
+        CharLiteral,
+        ExprStmt,
+        BreakStmt,
+        ContinueStmt,
+    
     };
 
     struct SemanticASTNode {
@@ -60,8 +67,10 @@ namespace SemanticAst {
 
         // literal 
         Token value;
-        std::optional<double> float_conversion = std::nullopt;
-        std::optional<std::int64_t> int_conversion = std::nullopt;
+        double float_conversion;
+        std::int64_t int_conversion;
+        std::string string_conversion = "";
+        char char_conversion;
 
         // func call
         Statement* function = nullptr;
@@ -278,10 +287,6 @@ private:
         }
     }
 
-    // --------------------------------------------------
-    // STATEMENTS
-    // --------------------------------------------------
-
     static void print_statement(
         const Statement* statement,
         const std::string& prefix,
@@ -387,7 +392,7 @@ private:
                 }
 
                 children.push_back({
-                    "then stmt",
+                    "body",
                     nullptr,
                     nullptr,
                     &n.body,
@@ -508,10 +513,6 @@ private:
         print_children(children, prefix, last);
     }
 
-    // --------------------------------------------------
-    // EXPRESSIONS
-    // --------------------------------------------------
-
     static void print_expression(
         const Expression* expression,
         const std::string& prefix,
@@ -582,7 +583,10 @@ private:
                 break;
             }
 
-            case Kind::Literal: {
+            case Kind::FloatLiteral:
+            case Kind::IntLiteral:
+            case Kind::StringLiteral:
+            case Kind::CharLiteral: {
                 print_token(n.value);
                 print_type(n);
 

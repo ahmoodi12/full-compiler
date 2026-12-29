@@ -12,7 +12,23 @@
         },
         "string": {
             "token": "string literal",
-            "type name": "string"
+            "type name": "string",
+            "quote chars": {
+                "start": "\"",
+                "end": "\""
+            }
+        },
+        "char": {
+            "token": "char literal",
+            "type name": "char",
+            "quote chars": {
+                "start": "'",
+                "end": "'"
+            }
+        },
+        "void": {
+            "token": "void",
+            "type name": "void"
         }
     },
     "local variables can overshadow globals": true

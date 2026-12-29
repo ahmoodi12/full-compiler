@@ -22,6 +22,10 @@ void SemanticConfigLoader::load(
         }
         else {
             SemanticAnalyzer::Type type_obj{type, values.at("token"), values.at("type name")};
+            if (values.contains("quote chars")){
+                type_obj.quotes.first = values.at("quote chars").at("start");
+                type_obj.quotes.second = values.at("quote chars").at("end");
+            }
             analyzer->type_descriptions[values.at("token")] = type_obj;
         }
     }

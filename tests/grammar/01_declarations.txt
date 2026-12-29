@@ -85,10 +85,7 @@
         '- [38;5;208m32[0m [92midentifier[0m [97mopaque[0m
 
 [1m[36m===============
-[0m[91mError[0m in file '[96m[4mC:\projects\full compiler\tests\grammar\01_declarations.c:4:16[0m'[0m:
-[94m>> unknown type 'char literal'. <<
-
-[0m[38;5;208mnote[0m in file '[96m[4mC:\projects\full compiler\tests\grammar\01_declarations.c[0m'[0m:
-[94m>> it is not defined as a valid type in the semantic config json <<
+[0m[91mError[0m in file '[96m[4mC:\projects\full compiler\tests\grammar\01_declarations.c:5:1[0m'[0m:
+[94m>> undeclared symbol 'void'. <<
 
 [0m

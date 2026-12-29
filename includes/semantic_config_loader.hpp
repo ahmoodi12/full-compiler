@@ -15,9 +15,17 @@ public:
             {"type descriptions", T::Object, {
                     //expand later
                     {"(variable)", T::String},
-                    {"(integer|float|string)", T::Object, {
+                    {"(integer|float|void)", T::Object, {
                         {"token", T::String},
                         {"type name", T::String}
+                    }},
+                    {"(string|char)", T::Object, {
+                        {"token", T::String},
+                        {"type name", T::String},
+                        {"quote chars", T::Object, {
+                            {"start", T::String},
+                            {"end", T::String}
+                        }}
                     }}
                 }
             },

@@ -104,7 +104,7 @@ void PrattParser::load_json(ordered_json& data) {
                 }
             }
             if (rule.matching_wrapper < 0 || rule.matching_wrapper >= rules.size()) {
-                utils::error(ErrorInfo{"the '" + rule.label + "' expressions matching closing wrapper '" + value["matching wrapper"].get<std::string>() + "' wasn't found.",
+                utils::error(ErrorInfo{.message = "the '" + rule.label + "' expressions matching closing wrapper '" + value["matching wrapper"].get<std::string>() + "' wasn't found.",
                     .context = {ErrorInfo{"try putting the closing wrappers before the opening wrappers in the expression definition list"}}}, cxt);
             }
         }
@@ -214,14 +214,32 @@ PrattParser::ExprResult PrattParser::parse_atom() {
             Rule* next;
             bool got_sep = false;
             bool first = true;
-            goto start;
             while (true) {
                 if (eof(this)) {
                     return {.error = {"unclosed wrapper '" + rule->label + "'", tokens->back().loc}};
                 }
 
+                next_pair = find_rule(peek(this));
+                next = next_pair.first;
+                if (!next) return {.error = next_pair.second};
+
+                // comma / separator or closing wrapper, otherwise error.
+                if (has(next->type_mask, ArgSep) && !first) {
+                    consume(this);
+                    got_sep = true;
+                } else if (has(next->type_mask, ClosingWrapper)) {
+                    if (next != &rules[rule->matching_wrapper]) {
+                        return {.error = {"expected a '" + rules[rule->matching_wrapper].label + "' but got a '" + next->label + "'", next_pair.second.loc}};
+                    }
+                    consume(this);
+                    break;
+                } else if (!first) {
+                    return {.error = {"invalid function argument separator", next_pair.second.loc}};
+                }
+                first = false;
+
                 // parse arg
-                ExprResult arg_expr = parse_expr(0);
+                auto arg_expr = parse_expr(0);
 
                 if (!valid_expr(arg_expr)) {
                     if (is_call) {
@@ -236,26 +254,6 @@ PrattParser::ExprResult PrattParser::parse_atom() {
 
                 add_child(left, arg);
                 got_sep = false;
-                
-                next_pair = find_rule(peek(this));
-                next = next_pair.first;
-                if (!next) return {.error = next_pair.second};
-
-                start:
-                // comma / separator or closing wrapper, otherwise error.
-                if (has(next->type_mask, ArgSep)) {
-                    consume(this);
-                    got_sep = true;
-                } else if (has(next->type_mask, ClosingWrapper)) {
-                    if (next != &rules[rule->matching_wrapper]) {
-                        return {.error = {"expected a '" + rules[rule->matching_wrapper].label + "' but got a '" + next->label + "'", next_pair.second.loc}};
-                    }
-                    consume(this);
-                    break;
-                } else if (!first){
-                    return {.error = {"invalid function argument separator", next_pair.second.loc}};
-                }
-                first = false;
             }
             left.expr_kind = FuncCall;
             continue;

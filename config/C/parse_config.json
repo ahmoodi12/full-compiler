@@ -4,8 +4,8 @@
       "#block": {
         "pattern": [["{"], {"repeat": "__stmt__"}, ["}"]]
       },
-      "#func_arg": {
-        "pattern": [[{"type": "identifier", "var_name": "identifier"}], { "optional": ["=", {"value": "__expr__"}] }]
+      "#function arg": {
+        "pattern": [[{"type": "identifier", "var name": "identifier"}], { "optional": ["=", {"value": "__expr__"}] }]
       }
     },
 
@@ -14,7 +14,9 @@
       
       "while stmt": { "pattern": [["while", "(", {"condition": "__expr__"}, ")", "#block"]] },
 
-      "scope": {"pattern": [["#block"]]},
+      "break stmt": { "pattern": [["break", ";"]]},
+
+      "continue stmt": { "pattern": [["continue", ";"]]},
       
       "return stmt": { "pattern": [["return"], { "optional": ["__expr__"] }, [";"]] },
       
@@ -22,7 +24,7 @@
       
       "declaration stmt": { "pattern": [[{"type": "identifier", "var name": "identifier"}], { "optional": ["=", {"value": "__expr__"}] }, [";"]] },
       
-      "function stmt": { "pattern": [[{"return type": "identifier", "func name": "identifier"}, "("], {"repeat": "#func_arg", "separator": ","}, [")", "#block"]] },
+      "function stmt": { "pattern": [[{"return type": "identifier", "func name": "identifier"}, "("], {"repeat": "#function arg", "separator": ","}, [")", "#block"]] },
       
       "expression": { "pattern": [["__expr__", ";"]] }
     } 
