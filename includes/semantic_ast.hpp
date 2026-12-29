@@ -20,6 +20,7 @@ namespace SemanticAst {
         FunctionDefinition,
         IfStatement,
         WhileStatement,
+        Scope,
         ReturnStatement,
         Assignment,
         BinaryExpression,
@@ -34,7 +35,7 @@ namespace SemanticAst {
         ExprStmt,
         BreakStmt,
         ContinueStmt,
-    
+        Void
     };
 
     struct SemanticASTNode {
@@ -435,6 +436,21 @@ private:
                     ""
                 });
 
+                break;
+            }
+
+            case Kind::Scope: {
+                std::cout << bright_green
+                          << "scope"
+                          << reset;
+
+                children.push_back({
+                    "body",
+                    nullptr,
+                    nullptr,
+                    &n.body,
+                    ""
+                });
                 break;
             }
 

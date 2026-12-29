@@ -189,7 +189,7 @@ SemanticAnalyzer::analyze_while_statement(const ASTNode &node, AnalysisContext* 
     while_stmt.condition = analyze_expr(*node.captures.at("condition"), cxt);
     
     symbols_table.create_scope();
-    for (auto& stmt : node.children[0]->children) {  // if block
+    for (auto& stmt : node.children[0]->children) { 
         while_stmt.body.push_back(analyze_stmt(*stmt, cxt));
     }
     symbols_table.pop_scope();
@@ -197,11 +197,20 @@ SemanticAnalyzer::analyze_while_statement(const ASTNode &node, AnalysisContext* 
     return std::make_unique<SemanticAst::Statement>(std::move(while_stmt));
 }
 
+std::unique_ptr<SemanticAst::Statement> SemanticAnalyzer::analyze_scope(const ASTNode &node, AnalysisContext *cxt){
+    SemanticAst::Statement scope{SemanticAst::Kind::Scope, &node};
+
+    symbols_table.create_scope();
+    for (auto& stmt : node.children[0]->children) { 
+        scope.body.push_back(analyze_stmt(*stmt, cxt));
+    }
+    symbols_table.pop_scope();
+
+    return std::make_unique<SemanticAst::Statement>(std::move(scope));
+}
+
 std::unique_ptr<SemanticAst::Statement>
-SemanticAnalyzer::analyze_return_statement(
-    const ASTNode& node,
-    AnalysisContext* cxt
-) {
+SemanticAnalyzer::analyze_return_statement(const ASTNode& node, AnalysisContext* cxt) {
     if (!cxt->is_in_function()) {
         utils::error(ErrorInfo{
             "return statement outside of function.",
@@ -215,7 +224,7 @@ SemanticAnalyzer::analyze_return_statement(
     }
     // check return value for being none/void
     if (!value) {
-
+        value = std::make_unique<SemanticAst::Expression>(SemanticAst::Kind::Void, &node);
     }
 
     if (value->resolved_type != cxt->current_function->type) {

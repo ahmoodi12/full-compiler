@@ -73,6 +73,9 @@ public:
         }},
         {"continue stmt", [this](const ASTNode& node, AnalysisContext* cxt) {
             return analyze_continue_statement(node, cxt);
+        }},
+        {"scope", [this](const ASTNode& node, AnalysisContext* cxt) {
+            return analyze_scope(node, cxt);
         }}
     };
 
@@ -102,6 +105,9 @@ public:
 
     std::unique_ptr<SemanticAst::Statement> 
     analyze_while_statement(const ASTNode &node, AnalysisContext *cxt);
+
+    std::unique_ptr<SemanticAst::Statement> 
+    analyze_scope(const ASTNode &node, AnalysisContext *cxt);
 
     std::unique_ptr<SemanticAst::Statement>
     analyze_return_statement(const ASTNode &node, AnalysisContext *cxt);
