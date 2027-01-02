@@ -20,43 +20,41 @@ SemanticAnalyzer::SemanticAnalyzer(
     }
 
 
-void SemanticAnalyzer::check_capture(std::unordered_set<std::string>& captures, std::string& capture, std::string& stmt) {
+void SemanticAnalyzer::check_capture(std::unordered_set<std::string>& captures, const std::string& capture, const std::string& stmt) {
     if (!captures.contains(capture)) {
         utils::error(ErrorInfo{"'" + stmt + "' needs to have a '" + capture + "' capture.", ErrorLocation{&parser_config}}, compiler_cxt);
     }
 }
 
-void SemanticAnalyzer::validate_parser_statements(std::vector<Parser::Rule>& rules, std::unordered_map<std::string, std::vector<std::string>> stmt_captures) {
-    std::vector<const std::string*> found_stmts;
+void SemanticAnalyzer::validate_parser_statements(std::vector<Parser::Rule>& rules, const std::unordered_map<std::string, std::vector<std::string>> stmt_captures) {
+    std::unordered_set<const std::string*> valid_stmts;
     for (auto& rule : rules) {
-        std::unordered_set<std::string> captures;
+        std::unordered_set<std::string> found_captures;
         for (auto& node : rule.pattern){
-            if (node.var) {
-                for (auto& var_node : node.var->pattern) {
+            if (node.rule) {
+                for (auto& var_node : node.rule->pattern) {
                     if (var_node.capture_name != "") {
-                        captures.emplace(var_node.capture_name);
+                        found_captures.emplace(var_node.capture_name);
                     }
                 }
             }
             if (node.capture_name != "") {
-                captures.emplace(node.capture_name);
+                found_captures.emplace(node.capture_name);
             }
         }
         
-        for (auto& [stmt, required_captures] : stmt_captures) {
-            if (rule.statement == stmt){
-                for (auto& capture : required_captures) {
-                    check_capture(captures, capture, (std::string&)stmt);
-                }
-                found_stmts.push_back(&stmt);
+        if (stmt_captures.contains(rule.statement)){
+            for (auto& capture : stmt_captures.at(rule.statement)) {
+                check_capture(found_captures, capture, rule.statement);
             }
+            valid_stmts.emplace(&rule.statement);
         }
     }
     
-    if (stmt_captures.size() > found_stmts.size()) {
+    if (stmt_captures.size() > valid_stmts.size()) {
         for (auto& [stmt, required_captures] : stmt_captures) {
-            if (std::find(found_stmts.begin(), found_stmts.end(), &stmt) == found_stmts.end()) {
-                utils::error(ErrorInfo{"couldn't find '" + stmt + "' statement in the parser grammar config", ErrorLocation{&parser_config}}, compiler_cxt);
+            if (std::find(valid_stmts.begin(), valid_stmts.end(), &stmt) == valid_stmts.end()) {
+                utils::error(ErrorInfo{"couldn't find '" + stmt + "' statement in the parser grammar config", ErrorLocation{&parser_config}}, compiler_cxt, true, false);
             }
         }
     }
@@ -73,8 +71,12 @@ SemanticAnalyzer::analyze_variable_declaration(const ASTNode &node, AnalysisCont
         utils::error(ErrorInfo{"trying to re-declare the symbol '" + variable.name + "'.", node.token.loc}, compiler_cxt);
     }
 
+    auto& type = node.captures.at("type");
     variable.kind = SymbolsTable::Kind::Variable;
-    variable.type = node.captures.at("type")->token.data;
+    variable.type = type->captures.at("base type")->token.data;
+    if (type->captures.contains("pointers")) {
+        variable.ptr_depth = type->captures.at("pointers")->children.size();
+    }
 
     std::unique_ptr<SemanticAst::Statement> decl = std::make_unique<SemanticAst::Statement>(SemanticAst::Kind::VariableDeclaration, &node);
     decl->symbol = &symbols_table.add_symbol(variable);

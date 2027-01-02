@@ -37,44 +37,9 @@ Parser::Rule* Parser::find_rule(std::string stmt) {
 
 void Parser::repeat(StmtMatch& result, TokenRule& repeat_token, bool use_separator, TokenRule* stop_token, TokenRule* separator_token) {
     result.valid = false;
+    bool first = true;
     bool got_separator = false;
-    goto start;
-    while (!eof(this)) {   
-        if (use_separator) {
-            if (eof(this)) {
-                result.error.message = "expected a '" + separator_token->label + "' or '" + stop_token->label + "' but the file ended.";
-                result.error.loc = tokens->back().loc;
-                return;
-            }
-
-            if (stop_token) {
-                StmtMatch stop_match;
-                match_token(stop_match, *stop_token, peek(this));
-
-                if (stop_match.valid) {
-                    if (got_separator) {
-                        result.error.message = "expected a '" + repeat_token.label + "' after the separator but got a '" + peek(this).label + "'";
-                        result.error.loc = tokens->at(pos).loc;
-                        result.valid = false;
-                        return;
-                    }
-                    result.valid = true;
-                    result.error = {};
-                    return;
-                }
-            }
-            
-            auto& token = peek(this);
-            if (!separator_token->label.empty() && token.label != separator_token->label) {
-                result.error.message = "expected a '" + separator_token->label + "' or '" + stop_token->label + "' but got a '" + token.label + "'";
-                result.error.loc = token.loc;
-            } else {           
-                consume(this);
-                got_separator = true;
-            }
-        }
-        
-        start:
+    while (!eof(this)) {  
         if (stop_token) {
             StmtMatch stop_match;
             match_token(stop_match, *stop_token, peek(this));
@@ -90,7 +55,22 @@ void Parser::repeat(StmtMatch& result, TokenRule& repeat_token, bool use_separat
                 result.error = {};
                 return;
             }
+        }        
+        
+        if (use_separator && !first) {
+            StmtMatch sep_match;
+            Token& sep_token = peek(this);
+            match_token(sep_match, *separator_token, peek(this));
+
+            if (!sep_match.valid) {
+                result.error.message = "expected a '" + separator_token->label + "' or '" + stop_token->label + "' but got a '" + sep_token.label + "'.";
+                result.error.loc = sep_token.loc;
+                return;
+            } else {           
+                got_separator = true;
+            }
         }
+        first = false;
 
         match_token(result, repeat_token, peek(this));
 
@@ -109,6 +89,7 @@ void Parser::repeat(StmtMatch& result, TokenRule& repeat_token, bool use_separat
     result.error.loc = tokens->back().loc;
 }
 
+// TODO add optional printing of all the other statement errors, useful for debugging
 Parser::StmtMatch Parser::try_all_statements(std::vector<Parser::Rule>& rules, bool error_enabled) {
     int longest_match_i = -1;
     int longest_valid_match_i = -1;
@@ -140,6 +121,7 @@ Parser::StmtMatch Parser::try_all_statements(std::vector<Parser::Rule>& rules, b
     } else if (longest_match_i > -1) {
         StmtMatch& longest_match = matches[longest_match_i];
         if (error_enabled){
+            longest_match.error.context.push_back(ErrorInfo{"assumed the statement is a '" + longest_match.statement + "'."});
             utils::error(longest_match.error, cxt, false, true);
         }
         return std::move(longest_match);
@@ -147,9 +129,9 @@ Parser::StmtMatch Parser::try_all_statements(std::vector<Parser::Rule>& rules, b
     return {};
 }
 
-void Parser::match_token(StmtMatch& result, TokenRule& exp_token, Token& token) {
+void Parser::match_token(StmtMatch& result, TokenRule& exp_token, Token& token, TokenRule* next_token) {
     if (exp_token.label == "__expr__") {
-        PrattParser::ExprResult expr = pratt_parser.parse_expr(0);
+        PrattParser::ExprResult expr = pratt_parser.parse_expr(0, next_token);
         if (!PrattParser::valid_expr(expr)) {
             result.error = expr.error;
             goto failed;
@@ -191,13 +173,14 @@ void Parser::match_token(StmtMatch& result, TokenRule& exp_token, Token& token) 
         }
 
     } else {
-        if (!exp_token.var){
+        // means it's a variable/other rule
+        if (!exp_token.rule){
             result.error.message = "unknown token '" + exp_token.label + "' from expected pattern."; 
             result.error.loc = token.loc;
             goto failed;
         }
 
-        StmtMatch match = match_stmt(*exp_token.var);
+        StmtMatch match = match_stmt(*exp_token.rule);
 
         if (!match.valid) {
             result.error = match.error;
@@ -220,6 +203,7 @@ void Parser::match_token(StmtMatch& result, TokenRule& exp_token, Token& token) 
     result.valid = false;
 }
 
+
 Parser::StmtMatch Parser::match_stmt(Rule& rule) {
     size_t start_pos = pos;
     StmtMatch result;
@@ -232,6 +216,36 @@ Parser::StmtMatch Parser::match_stmt(Rule& rule) {
             goto failed;
         }
         auto& token = peek(this);
+
+        if (!exp_token.options.empty()){
+            std::vector<StmtMatch> matches;
+            bool matched_option = false;
+            for (auto& option : exp_token.options) {
+                StmtMatch option_match;
+                match_token(option_match, option, token, (exp_tok_i + 1 < rule.pattern.size() ? &rule.pattern[exp_tok_i + 1] : nullptr));
+                if (option_match.valid) {
+                    pos += option_match.size;
+                    matched_option = true;
+                    if (!exp_token.capture_name.empty()) {
+                        result.captures[exp_token.capture_name] = std::make_unique<ASTNode>(convert_match(&option_match));
+                    } else {
+                        result.sub_stmts.push_back(std::make_unique<ASTNode>(convert_match(&option_match)));
+                    }
+                }
+                matches.push_back(std::move(option_match));
+            }
+
+            if (!matched_option) {
+                result.error.message = "expected one of the following options for '" + exp_token.label + "' but got a '" + token.label + "'";
+                result.error.loc = token.loc;
+                for (auto& match : matches) {
+                    if (!match.valid) {
+                        result.error.context.push_back(std::move(match.error));
+                    }
+                }
+                goto failed;
+            }
+        }
 
         if (exp_token.repeat) {
             TokenRule* stop_token = nullptr;
@@ -249,7 +263,7 @@ Parser::StmtMatch Parser::match_stmt(Rule& rule) {
             continue;
         }
 
-        match_token(result, exp_token, token);
+        match_token(result, exp_token, token, (exp_tok_i + 1 < rule.pattern.size() ? &rule.pattern[exp_tok_i + 1] : nullptr));
         if (!result.valid) goto failed;
     }
 

@@ -246,10 +246,13 @@ bool JsonValidator<Json>::validate_node(
             if (!node.is_boolean()) goto type_error;
             return true;
 
+        // TODO make the error more informative, make it say when a required field is missing
         case JsonType::Array: { // the brackets are so that the compiler knows that const size_t n = node.size(); is local to array
             if (!node.is_array()) goto type_error;
 
             const size_t n = node.size();
+
+            // handle tuples
             if (schema.is_tuple) {
                 if (n != schema.fields.size()) {
                     goto type_error;
@@ -271,8 +274,8 @@ bool JsonValidator<Json>::validate_node(
                 return true;
             } 
 
+            // handle normal arrays where any element can be any expected value.
             for (size_t i = 0; i < n; i++) {
-
                 bool matched = false;
 
                 for (const auto& field : schema.fields) {

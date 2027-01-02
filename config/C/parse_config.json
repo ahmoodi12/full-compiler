@@ -1,34 +1,38 @@
 {
   "grammar": {
     "variables": {
-      "#block": {
-        "pattern": [["{"], {"repeat": "__stmt__"}, ["}"]]
-      },
-      "#function arg": {
-        "pattern": [[{"type": "identifier", "var name": "identifier"}], { "optional": ["=", {"value": "__expr__"}] }]
-      }
+      "#block": [["{"], {"repeat": "__stmt__"}, ["}"]],
+      
+      "#ptr": [["*"]],
+      "#pointers": [{"repeat": "#ptr"}],
+
+      "#type": [[{"base type": "identifier"}], {"optional": ["#pointers"]}],
+      
+      "#else stmt": [["else", "#block"]],
+
+      "#elif stmt": [["else", "if stmt"]]
     },
 
     "statements": {
-      "if stmt": { "pattern": [["if", "(", {"condition": "__expr__"}, ")", "#block"], { "optional": ["else", {"else stmt": "#block"}] }] },
+      "if stmt": [["if", "(", {"condition": "__expr__"}, ")", "#block"], {"optional or": ["#else stmt", "#elif stmt"]}],
       
-      "while stmt": { "pattern": [["while", "(", {"condition": "__expr__"}, ")", "#block"]] },
+      "while stmt": [["while", "(", {"condition": "__expr__"}, ")", "#block"]],
 
-      "scope": {"pattern": [["#block"]]},
+      "scope": [["#block"]],
 
-      "break stmt": { "pattern": [["break", ";"]]},
+      "break stmt": [["break", ";"]],
 
-      "continue stmt": { "pattern": [["continue", ";"]]},
+      "continue stmt": [["continue", ";"]],
       
-      "return stmt": { "pattern": [["return"], { "optional": ["__expr__"] }, [";"]] },
+      "return stmt": [["return"], { "optional": ["__expr__"] }, [";"]],
       
-      "assignment stmt": { "pattern": [[{"assigned var": "identifier"}], ["="], [{"value": "__expr__"}, ";"]] },
+      "assignment stmt": [[{"assigned var": "identifier"}, "=", {"value": "__expr__"}, ";"]],
       
-      "declaration stmt": { "pattern": [[{"type": "identifier", "var name": "identifier"}], { "optional": ["=", {"value": "__expr__"}] }, [";"]] },
+      "declaration stmt": [[{"type": "#type"}, {"var name": "identifier"}], { "optional": ["=", {"value": "__expr__"}] }, [";"]],
       
-      "function stmt": { "pattern": [[{"return type": "identifier", "func name": "identifier"}, "("], {"repeat": "#function arg", "separator": ","}, [")", "#block"]] },
+      "function stmt": [[{"return type": "identifier", "func name": "identifier"}, "("], {"repeat": "declaration", "separator": ","}, [")", "#block"]],
       
-      "expression": { "pattern": [["__expr__", ";"]] }
+      "expression": [["__expr__", ";"]]
     } 
   }
 }

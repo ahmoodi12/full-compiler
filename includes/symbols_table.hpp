@@ -21,6 +21,10 @@ public:
         std::string type;    // if kind == func then this is the return type
         Kind kind;
 
+        // used if the symbol is a ptr
+        Symbol* ptr = nullptr;
+        int ptr_depth = 0;
+
         const ErrorLocation& loc;
         SemanticAst::Statement* source = nullptr;
 

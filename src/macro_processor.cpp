@@ -6,8 +6,8 @@ void MacroProcessor::find_start_toks() {
         utils::error("the macro rule '" + rule.statement + "' can't have a empty pattern.", cxt);
     }
 
-    if (rule.pattern[0].var) {
-        start_tokens.emplace(rule.pattern[0].var->pattern[0].label);
+    if (rule.pattern[0].rule) {
+        start_tokens.emplace(rule.pattern[0].rule->pattern[0].label);
     } else {
         start_tokens.emplace(rule.pattern[0].label);
     }

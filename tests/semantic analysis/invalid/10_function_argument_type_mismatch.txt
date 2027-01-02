@@ -1,0 +1,80 @@
+[1m[36m
+========== LEXER OUTPUT ==========
+[0m
+[1m[96mFile: C:\projects\full compiler\tests\semantic analysis\invalid\10_function_argument_type_mismatch.c
+[0m[1mID    LABEL         LINE      COLUMN    DATA
+[0m-----------------------------------------------
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m5         [0m[35midentity
+[93m49    [0m[92m(             [0m[94m1         [0m[38;5;208m13        [0m[35m(
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m14        [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m18        [0m[35mvalue
+[93m50    [0m[92m)             [0m[94m1         [0m[38;5;208m23        [0m[35m)
+[93m51    [0m[92m{             [0m[94m1         [0m[38;5;208m25        [0m[35m{
+[93m24    [0m[92mreturn        [0m[94m2         [0m[38;5;208m5         [0m[35mreturn
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m12        [0m[35mvalue
+[93m53    [0m[92m;             [0m[94m2         [0m[38;5;208m17        [0m[35m;
+[93m52    [0m[92m}             [0m[94m3         [0m[38;5;208m1         [0m[35m}
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m5         [0m[35mresult
+[93m43    [0m[92m=             [0m[94m4         [0m[38;5;208m12        [0m[35m=
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m14        [0m[35midentity
+[93m49    [0m[92m(             [0m[94m4         [0m[38;5;208m22        [0m[35m(
+[93m35    [0m[92mstring literal[0m[94m4         [0m[38;5;208m23        [0m[35m"text"
+[93m50    [0m[92m)             [0m[94m4         [0m[38;5;208m29        [0m[35m)
+[93m53    [0m[92m;             [0m[94m4         [0m[38;5;208m30        [0m[35m;
+
+[1m[36m==================================
+[0m[1m[36m
+========== MACRO PROCESSOR OUTPUT ==========
+[0m
+[1m[96mFile: C:\projects\full compiler\tests\semantic analysis\invalid\10_function_argument_type_mismatch.c
+[0m[1mID    LABEL         LINE      COLUMN    DATA
+[0m-----------------------------------------------
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m5         [0m[35midentity
+[93m49    [0m[92m(             [0m[94m1         [0m[38;5;208m13        [0m[35m(
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m14        [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m18        [0m[35mvalue
+[93m50    [0m[92m)             [0m[94m1         [0m[38;5;208m23        [0m[35m)
+[93m51    [0m[92m{             [0m[94m1         [0m[38;5;208m25        [0m[35m{
+[93m24    [0m[92mreturn        [0m[94m2         [0m[38;5;208m5         [0m[35mreturn
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m12        [0m[35mvalue
+[93m53    [0m[92m;             [0m[94m2         [0m[38;5;208m17        [0m[35m;
+[93m52    [0m[92m}             [0m[94m3         [0m[38;5;208m1         [0m[35m}
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m5         [0m[35mresult
+[93m43    [0m[92m=             [0m[94m4         [0m[38;5;208m12        [0m[35m=
+[93m32    [0m[92midentifier    [0m[94m4         [0m[38;5;208m14        [0m[35midentity
+[93m49    [0m[92m(             [0m[94m4         [0m[38;5;208m22        [0m[35m(
+[93m35    [0m[92mstring literal[0m[94m4         [0m[38;5;208m23        [0m[35m"text"
+[93m50    [0m[92m)             [0m[94m4         [0m[38;5;208m29        [0m[35m)
+[93m53    [0m[92m;             [0m[94m4         [0m[38;5;208m30        [0m[35m;
+
+[1m[36m==================================
+[0m[1m[36m
+===== AST =====
+[0m [92mfunction stmt[0m
+    |-- [95m@[0m[94mfunc name[0m = [38;5;208m32[0m [92midentifier[0m [97midentity[0m
+    |-- [95m@[0m[94mreturn type[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    |--  [92m#function arg[0m
+    |   |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    |   '- [95m@[0m[94mvar name[0m = [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+    '-  [92m#block[0m
+        '-  [92mreturn stmt[0m
+            '- [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+
+ [92mdeclaration stmt[0m
+    |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    |-- [95m@[0m[94mvalue[0m = [38;5;208m32[0m [92mfunc_call[0m [97midentity[0m
+    |   '- [38;5;208m35[0m [92mstring literal[0m [97m"text"[0m
+    '- [95m@[0m[94mvar name[0m = [38;5;208m32[0m [92midentifier[0m [97mresult[0m
+
+[1m[36m===============
+[0m[91mError[0m in file '[96m[4mC:\projects\full compiler\tests\semantic analysis\invalid\10_function_argument_type_mismatch.c:4:23[0m'[0m:
+[94m>> type mismatch when calling the 'identity'. <<
+
+[0m[38;5;208mnote[0m in file '[96m[4mC:\projects\full compiler\tests\semantic analysis\invalid\10_function_argument_type_mismatch.c:1:0[0m'[0m:
+[94m>> the function expects 'int' as argument 1. <<
+
+[0m

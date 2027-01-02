@@ -101,14 +101,16 @@
     },
     "*": {
       "types": [
-        "infix"
+        "infix",
+        "prefix"
       ],
       "lbp": 60,
       "rbp": 61
     },
     "&": {
       "types": [
-        "infix"
+        "infix",
+        "prefix"
       ],
       "lbp": 32,
       "rbp": 33

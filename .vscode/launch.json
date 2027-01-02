@@ -7,7 +7,7 @@
       "request": "launch",
       "program": "${workspaceFolder}/build/main/compiler_main",
       "args": [
-        "${workspaceFolder}/tests/grammar/03_functions.c",
+        "${workspaceFolder}/tests/semantic analysis/valid/01_variables.c",
         "${workspaceFolder}/config/C/",
         "-t",
         "-w"

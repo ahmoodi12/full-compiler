@@ -2,6 +2,7 @@
 #include "utils.hpp"
 #include "lexer.hpp"
 #include "json.hpp"
+#include "rule_base.hpp"
 
 using json = nlohmann::json;
 
@@ -177,7 +178,7 @@ PrattParser::ExprResult PrattParser::parse_atom() {
     return {.error = {"unexpected token '" + tok.label + "' while parsing an expression", tok.loc}};
 }
 
- PrattParser::ExprResult PrattParser::parse_expr(uint16_t rbp) {
+ PrattParser::ExprResult PrattParser::parse_expr(uint16_t rbp, RuleBase* end_token) {
     if (eof(this)) return {};
     ExprResult left_expr = parse_atom();
 
@@ -186,6 +187,10 @@ PrattParser::ExprResult PrattParser::parse_atom() {
 
     while (!eof(this)) {
         Token& tok = peek(this);
+
+        if ((end_token && tok.label == end_token->label)) {
+            return {std::move(left)};
+        }
         auto rule_pair = find_rule(tok);
         Rule* rule = rule_pair.first;
 

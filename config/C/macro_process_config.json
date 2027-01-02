@@ -3,9 +3,7 @@
         "grammar": {
             "variables": {},
             "statements": {
-                "include macro": {
-                    "pattern": [["include", {"file": "string literal"}]]
-                }
+                "include macro": [["include", {"file": "string literal"}]]
             }
         },
         "properties": {

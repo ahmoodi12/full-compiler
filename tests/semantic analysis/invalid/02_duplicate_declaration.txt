@@ -1,0 +1,53 @@
+[1m[36m
+========== LEXER OUTPUT ==========
+[0m
+[1m[96mFile: C:\projects\full compiler\tests\semantic analysis\invalid\02_duplicate_declaration.c
+[0m[1mID    LABEL         LINE      COLUMN    DATA
+[0m-----------------------------------------------
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m5         [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m1         [0m[38;5;208m11        [0m[35m=
+[93m33    [0m[92mint literal   [0m[94m1         [0m[38;5;208m13        [0m[35m1
+[93m53    [0m[92m;             [0m[94m1         [0m[38;5;208m14        [0m[35m;
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m5         [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m2         [0m[38;5;208m11        [0m[35m=
+[93m33    [0m[92mint literal   [0m[94m2         [0m[38;5;208m13        [0m[35m2
+[93m53    [0m[92m;             [0m[94m2         [0m[38;5;208m14        [0m[35m;
+
+[1m[36m==================================
+[0m[1m[36m
+========== MACRO PROCESSOR OUTPUT ==========
+[0m
+[1m[96mFile: C:\projects\full compiler\tests\semantic analysis\invalid\02_duplicate_declaration.c
+[0m[1mID    LABEL         LINE      COLUMN    DATA
+[0m-----------------------------------------------
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m5         [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m1         [0m[38;5;208m11        [0m[35m=
+[93m33    [0m[92mint literal   [0m[94m1         [0m[38;5;208m13        [0m[35m1
+[93m53    [0m[92m;             [0m[94m1         [0m[38;5;208m14        [0m[35m;
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m5         [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m2         [0m[38;5;208m11        [0m[35m=
+[93m33    [0m[92mint literal   [0m[94m2         [0m[38;5;208m13        [0m[35m2
+[93m53    [0m[92m;             [0m[94m2         [0m[38;5;208m14        [0m[35m;
+
+[1m[36m==================================
+[0m[1m[36m
+===== AST =====
+[0m [92mdeclaration stmt[0m
+    |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    |-- [95m@[0m[94mvalue[0m = [38;5;208m33[0m [92mint literal[0m [97m1[0m
+    '- [95m@[0m[94mvar name[0m = [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+
+ [92mdeclaration stmt[0m
+    |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    |-- [95m@[0m[94mvalue[0m = [38;5;208m33[0m [92mint literal[0m [97m2[0m
+    '- [95m@[0m[94mvar name[0m = [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+
+[1m[36m===============
+[0m[91mError[0m in file '[96m[4mC:\projects\full compiler\tests\semantic analysis\invalid\02_duplicate_declaration.c:1:0[0m'[0m:
+[94m>> trying to re-declare the symbol 'value'. <<
+
+[0m

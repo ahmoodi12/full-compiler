@@ -16,22 +16,55 @@ Parser::TokenRule GrammarLoader::make_token_base(Lexer& lexer, std::string token
     } else {
         token_base.label = token;
     }
-    token_base.is_variable_statement(&parser);
+    token_base.is_statement(&parser);
     return token_base;
 }
 
-void GrammarLoader::add_seq_tokens(ordered_json& sequence, Parser::Rule& rule) {
-    for (auto& token : sequence) {
-        if (token.is_object()) {
-            for (auto& [capture_label, capture_token] : token.items()) {
-                Parser::TokenRule token_rule = make_token_base(parser.lexer, capture_token);
-                token_rule.capture_name = capture_label;
-                
-                rule.pattern.push_back(std::move(token_rule));
-            }
-        } else {
-            rule.pattern.push_back(std::move(make_token_base(parser.lexer, token)));
+Parser::TokenRule GrammarLoader::get_seq_token(ordered_json token) {
+    if (token.is_object()) {
+        for (auto& [capture_label, capture_token] : token.items()) {
+            Parser::TokenRule token_rule = make_token_base(parser.lexer, capture_token);
+            token_rule.capture_name = capture_label;
+            
+            return std::move(token_rule);
         }
+    } 
+    return std::move(make_token_base(parser.lexer, token));
+}
+
+void GrammarLoader::add_seq_tokens(ordered_json& sequence, std::vector<Parser::TokenRule>& tokens) {
+    for (auto& token : sequence) {
+        tokens.push_back(get_seq_token(token));
+    }
+}
+
+Parser::Rule GrammarLoader::make_extra_path(
+    const std::string& statement_str, 
+    ordered_json& pattern,
+    std::vector<Parser::TokenRule>& prev_tokens, 
+    std::vector<Parser::Rule>& rules, 
+    int seq_i) {
+    int rule_i = rules.size() - 1;
+
+    Parser::Rule optional_path;
+
+    optional_path.statement = statement_str;
+
+    for (auto& token : prev_tokens) {
+        optional_path.pattern.emplace_back(token.copy());
+    }
+
+    optional_path.parent_i = rule_i;
+
+    parse_grammar_rule(pattern, statement_str, rules, seq_i + 1);
+
+    return std::move(optional_path);
+}
+
+void GrammarLoader::add_or_options(Parser::TokenRule& or_rule, ordered_json sequence) {
+    for (auto& option : sequence) {
+        Parser::TokenRule opt_rule = get_seq_token(option);
+        or_rule.options.push_back(std::move(opt_rule));
     }
 }
 
@@ -39,40 +72,53 @@ void GrammarLoader::parse_grammar_rule(
     ordered_json& pattern,
     const std::string& statement_str,
     std::vector<Parser::Rule>& rules, 
-    int seq_i = 0) {
+    int seq_i) {
     int rule_i = rules.size() - 1;
         
     for (; seq_i < pattern.size(); seq_i++) {
         ordered_json& sequence = pattern[seq_i];
-        Parser::Rule& rule = rules[rule_i];
+
+        // solve this getting invalidated.
 
         if (sequence.is_array()) {
-            add_seq_tokens(sequence, rule);
-        } else if (sequence.contains("repeat")) {
-            Parser::TokenRule token_rule = make_token_base(parser.lexer, sequence.at("repeat"));
+            add_seq_tokens(sequence, rules[rule_i].pattern);
+            continue;
+        } 
+        
+        if (sequence.contains("repeat")) {
+            Parser::TokenRule token_rule = get_seq_token(sequence.at("repeat"));
             token_rule.repeat = 1;
             if (sequence.contains("separator")) {
-                token_rule.separator = std::make_unique<Parser::TokenRule>(make_token_base(parser.lexer, sequence.at("separator")));
+                token_rule.separator = std::make_unique<Parser::TokenRule>(get_seq_token(sequence.at("separator")));
             }
 
-            rule.pattern.push_back(std::move(token_rule));
+            rules[rule_i].pattern.push_back(std::move(token_rule));
+            continue;
+        }
+        
+        if (sequence.contains("or")) {
+            Parser::TokenRule or_rule;
+            add_or_options(or_rule, sequence.at("or"));
+            rules[rule_i].pattern.push_back(std::move(or_rule));
+            continue;
+        } 
 
-        } else {
-            Parser::Rule optional_path;
+        if (sequence.contains("optional or")) {
+            make_extra_path(statement_str, pattern, rules[rule_i].pattern, rules, seq_i);
 
-            optional_path.statement = statement_str;
+            Parser::TokenRule optional_or_rule;
+            add_or_options(optional_or_rule, sequence.at("optional or"));
+            rules[rule_i].pattern.push_back(std::move(optional_or_rule));
+            continue;
+        }
 
-            for (auto& token : rule.pattern) {
-                optional_path.pattern.emplace_back(token.copy());
-            }
-            
-            add_seq_tokens(pattern[seq_i].at("optional"), optional_path);
-            
-            optional_path.parent_i = rule_i;
-            
-            rules.push_back(std::move(optional_path));
+        // optional
+        else {
+            rules.push_back(make_extra_path(statement_str, pattern, rules[rule_i].pattern, rules, seq_i));
 
-            parse_grammar_rule(pattern, statement_str, rules, seq_i + 1);
+            add_seq_tokens(pattern[seq_i].at("optional"), rules[rule_i].pattern);
+
+            continue;
         }
     }
 }
@@ -82,10 +128,9 @@ void GrammarLoader::parse_grammar_rules(
     ordered_json& grammar,
     std::vector<Parser::Rule>& rules) {
 
-    for (auto& [statement_str, value] : grammar.items()) {
+    for (auto& [statement_str, pattern] : grammar.items()) {
         Parser::Rule rule{statement_str};
         
-        auto& pattern = value.at("pattern");
         if (pattern.empty()) {
             utils::error("the statement rule '" + rule.statement + "' can't have a empty pattern.", cxt);
         }

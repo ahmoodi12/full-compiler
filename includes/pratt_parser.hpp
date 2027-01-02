@@ -88,7 +88,7 @@ public:
 
     PrattParser::ExprResult parse_atom();
 
-    PrattParser::ExprResult parse_expr(uint16_t rbp);
+    PrattParser::ExprResult parse_expr(uint16_t rbp, RuleBase* end_token = nullptr);
 
     static bool valid_expr(PrattParser::ExprResult& expr);
 

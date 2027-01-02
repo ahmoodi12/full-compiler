@@ -79,7 +79,7 @@ public:
         }}
     };
 
-    std::unordered_map<std::string, std::vector<std::string>> stmt_captures = {
+    const std::unordered_map<std::string, std::vector<std::string>> stmt_captures = {
         {"declaration stmt", {"type", "var name"}},
         {"if stmt", {"condition"}},
         {"while stmt", {"condition"}},
@@ -87,8 +87,9 @@ public:
         {"assignment stmt", {"assigned var", "value"}},
     };
 
-    std::unordered_map<std::string, std::vector<std::string>> var_stmt_captures = {
-        {"#function arg", {"type", "var name"}},
+    const std::unordered_map<std::string, std::vector<std::string>> var_stmt_captures = {
+        //{"#function arg", {"var name"}},
+        {"#type", {"base type"}},
     };
 
     std::unique_ptr<SemanticAst::Statement> 
@@ -129,8 +130,8 @@ public:
     SemanticAnalyzer(std::filesystem::path file, std::filesystem::path &&Parser_config, Parser &parser, CompilerCxt &Cxt);
     ~SemanticAnalyzer() noexcept;
 
-    void check_capture(std::unordered_set<std::string> &captures, std::string &capture, std::string &stmt);
+    void check_capture(std::unordered_set<std::string>& captures, const std::string& capture, const std::string& stmt);
 
-    void validate_parser_statements(std::vector<Parser::Rule> &rules, std::unordered_map<std::string, std::vector<std::string>> stmt_captures);
+    void validate_parser_statements(std::vector<Parser::Rule> &rules, const std::unordered_map<std::string, std::vector<std::string>> stmt_captures);
 
 };

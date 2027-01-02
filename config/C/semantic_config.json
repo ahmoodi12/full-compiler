@@ -29,6 +29,10 @@
         "void": {
             "token": "void",
             "type name": "void"
+        },
+        "pointer": {
+            "token": "*",
+            "type name": "*"
         }
     },
     "local variables can overshadow globals": true

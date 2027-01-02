@@ -1,0 +1,115 @@
+[1m[36m
+========== LEXER OUTPUT ==========
+[0m
+[1m[96mFile: C:\projects\full compiler\tests\semantic analysis\valid\03_if_else.c
+[0m[1mID    LABEL         LINE      COLUMN    DATA
+[0m-----------------------------------------------
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m5         [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m1         [0m[38;5;208m11        [0m[35m=
+[93m33    [0m[92mint literal   [0m[94m1         [0m[38;5;208m13        [0m[35m7
+[93m53    [0m[92m;             [0m[94m1         [0m[38;5;208m14        [0m[35m;
+[93m20    [0m[92mif            [0m[94m2         [0m[38;5;208m1         [0m[35mif
+[93m49    [0m[92m(             [0m[94m2         [0m[38;5;208m4         [0m[35m(
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m5         [0m[35mvalue
+[93m42    [0m[92m>             [0m[94m2         [0m[38;5;208m11        [0m[35m>
+[93m33    [0m[92mint literal   [0m[94m2         [0m[38;5;208m13        [0m[35m0
+[93m50    [0m[92m)             [0m[94m2         [0m[38;5;208m14        [0m[35m)
+[93m51    [0m[92m{             [0m[94m2         [0m[38;5;208m16        [0m[35m{
+[93m32    [0m[92midentifier    [0m[94m3         [0m[38;5;208m5         [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m3         [0m[38;5;208m11        [0m[35m=
+[93m32    [0m[92midentifier    [0m[94m3         [0m[38;5;208m13        [0m[35mvalue
+[93m45    [0m[92m-             [0m[94m3         [0m[38;5;208m19        [0m[35m-
+[93m33    [0m[92mint literal   [0m[94m3         [0m[38;5;208m21        [0m[35m1
+[93m53    [0m[92m;             [0m[94m3         [0m[38;5;208m22        [0m[35m;
+[93m52    [0m[92m}             [0m[94m4         [0m[38;5;208m1         [0m[35m}
+[93m21    [0m[92melse          [0m[94m4         [0m[38;5;208m3         [0m[35melse
+[93m51    [0m[92m{             [0m[94m4         [0m[38;5;208m8         [0m[35m{
+[93m32    [0m[92midentifier    [0m[94m5         [0m[38;5;208m5         [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m5         [0m[38;5;208m11        [0m[35m=
+[93m33    [0m[92mint literal   [0m[94m5         [0m[38;5;208m13        [0m[35m0
+[93m53    [0m[92m;             [0m[94m5         [0m[38;5;208m14        [0m[35m;
+[93m52    [0m[92m}             [0m[94m6         [0m[38;5;208m1         [0m[35m}
+
+[1m[36m==================================
+[0m[1m[36m
+========== MACRO PROCESSOR OUTPUT ==========
+[0m
+[1m[96mFile: C:\projects\full compiler\tests\semantic analysis\valid\03_if_else.c
+[0m[1mID    LABEL         LINE      COLUMN    DATA
+[0m-----------------------------------------------
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m1         [0m[35mint
+[93m32    [0m[92midentifier    [0m[94m1         [0m[38;5;208m5         [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m1         [0m[38;5;208m11        [0m[35m=
+[93m33    [0m[92mint literal   [0m[94m1         [0m[38;5;208m13        [0m[35m7
+[93m53    [0m[92m;             [0m[94m1         [0m[38;5;208m14        [0m[35m;
+[93m20    [0m[92mif            [0m[94m2         [0m[38;5;208m1         [0m[35mif
+[93m49    [0m[92m(             [0m[94m2         [0m[38;5;208m4         [0m[35m(
+[93m32    [0m[92midentifier    [0m[94m2         [0m[38;5;208m5         [0m[35mvalue
+[93m42    [0m[92m>             [0m[94m2         [0m[38;5;208m11        [0m[35m>
+[93m33    [0m[92mint literal   [0m[94m2         [0m[38;5;208m13        [0m[35m0
+[93m50    [0m[92m)             [0m[94m2         [0m[38;5;208m14        [0m[35m)
+[93m51    [0m[92m{             [0m[94m2         [0m[38;5;208m16        [0m[35m{
+[93m32    [0m[92midentifier    [0m[94m3         [0m[38;5;208m5         [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m3         [0m[38;5;208m11        [0m[35m=
+[93m32    [0m[92midentifier    [0m[94m3         [0m[38;5;208m13        [0m[35mvalue
+[93m45    [0m[92m-             [0m[94m3         [0m[38;5;208m19        [0m[35m-
+[93m33    [0m[92mint literal   [0m[94m3         [0m[38;5;208m21        [0m[35m1
+[93m53    [0m[92m;             [0m[94m3         [0m[38;5;208m22        [0m[35m;
+[93m52    [0m[92m}             [0m[94m4         [0m[38;5;208m1         [0m[35m}
+[93m21    [0m[92melse          [0m[94m4         [0m[38;5;208m3         [0m[35melse
+[93m51    [0m[92m{             [0m[94m4         [0m[38;5;208m8         [0m[35m{
+[93m32    [0m[92midentifier    [0m[94m5         [0m[38;5;208m5         [0m[35mvalue
+[93m43    [0m[92m=             [0m[94m5         [0m[38;5;208m11        [0m[35m=
+[93m33    [0m[92mint literal   [0m[94m5         [0m[38;5;208m13        [0m[35m0
+[93m53    [0m[92m;             [0m[94m5         [0m[38;5;208m14        [0m[35m;
+[93m52    [0m[92m}             [0m[94m6         [0m[38;5;208m1         [0m[35m}
+
+[1m[36m==================================
+[0m[1m[36m
+===== AST =====
+[0m [92mdeclaration stmt[0m
+    |-- [95m@[0m[94mtype[0m = [38;5;208m32[0m [92midentifier[0m [97mint[0m
+    |-- [95m@[0m[94mvalue[0m = [38;5;208m33[0m [92mint literal[0m [97m7[0m
+    '- [95m@[0m[94mvar name[0m = [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+
+ [92mif stmt[0m
+    |-- [95m@[0m[94mcondition[0m = [38;5;208m42[0m [92m>[0m [97m>[0m
+    |   |-- [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+    |   '- [38;5;208m33[0m [92mint literal[0m [97m0[0m
+    |-- [95m@[0m[94melse stmt[0m =  [92m#block[0m
+    |   '-  [92massignment stmt[0m
+    |       |-- [95m@[0m[94massigned var[0m = [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+    |       '- [95m@[0m[94mvalue[0m = [38;5;208m33[0m [92mint literal[0m [97m0[0m
+    '-  [92m#block[0m
+        '-  [92massignment stmt[0m
+            |-- [95m@[0m[94massigned var[0m = [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+            '- [95m@[0m[94mvalue[0m = [38;5;208m45[0m [92m-[0m [97m-[0m
+                |-- [38;5;208m32[0m [92midentifier[0m [97mvalue[0m
+                '- [38;5;208m33[0m [92mint literal[0m [97m1[0m
+
+[1m[36m===============
+[0m[1m[36m
+===== SEMANTIC AST =====
+[0m[92mdeclaration stmt[0m
+|   |-- [95m@[0m[94mtype[0m = int
+|   |-- [95m@[0m[94mvar name[0m = value
+|   '- [95m@[0m[94minitializer[0m = [38;5;208m33[0m [92mint literal[0m [97m7[0m [2m[int][0m
+
+[92mif stmt[0m
+    |-- [95m@[0m[94mcondition[0m = [38;5;208m42[0m [92m>[0m [97m>[0m [2m[int][0m
+    |   |-- [95m@[0m[94mlhs[0m = [92midentifier[0m [92mvalue[0m [2m[int][0m
+    |   '- [95m@[0m[94mrhs[0m = [38;5;208m33[0m [92mint literal[0m [97m0[0m [2m[int][0m
+    |-- [95m@[0m[94mbody[0m = [93m#block[0m
+    |   '- [92massignment stmt[0m
+    |       |-- [95m@[0m[94massigned var[0m = value
+    |       '- [95m@[0m[94mvalue[0m = [38;5;208m45[0m [92m-[0m [97m-[0m [2m[int][0m
+    |           |-- [95m@[0m[94mlhs[0m = [92midentifier[0m [92mvalue[0m [2m[int][0m
+    |           '- [95m@[0m[94mrhs[0m = [38;5;208m33[0m [92mint literal[0m [97m1[0m [2m[int][0m
+    '- [95m@[0m[94melse stmt[0m = [93m#block[0m
+        '- [92massignment stmt[0m
+            |-- [95m@[0m[94massigned var[0m = value
+            '- [95m@[0m[94mvalue[0m = [38;5;208m33[0m [92mint literal[0m [97m0[0m [2m[int][0m
+
+[1m[36m========================
+[0m
